@@ -23,7 +23,7 @@ All of these are in the Metricool brand **"Chill Pill"**.
 | `rings` | A ball is trapped inside 24-30 rotating rings with gaps. Each ring it escapes shatters and adds a ball. |
 | `grow` | A ball grows on every bounce inside a circle and paints a trail until it fills the circle. |
 | `bricks` (new) | Balls smash a wall of neon bricks. A moving x2 zone on the floor doubles balls. |
-| `wave` (new) | Pendulum wave: rows of balls swing at slightly different speeds, make patterns, and line up again at the end, with a countdown. |
+| `wave` (new) | Pendulum wave: rows of balls swing at slightly different speeds, make patterns, and line up again at the end. |
 
 ## What changes on every video (from the seed)
 So that no two videos look the same (helps against YouTube "repetitive content"):
@@ -32,7 +32,7 @@ So that no two videos look the same (helps against YouTube "repetitive content")
 - **Sound**: 6 instruments (pluck, marimba, bell, glass, kalimba, soft) x 7 scales x 8 keys, optional soft pad. Stereo: sounds are panned to where they happen. Loudness is normalised to -14 LUFS.
 - **Layout and physics**: ball size, gravity, number of strings/rings/bricks/rows, zone size and speed.
 
-Each video also has a progress bar, and an outro with the logo and a follow line. Text stays out of the bottom area that captions cover on Shorts/TikTok/Reels.
+Videos never show a timer or countdown (viewers skip when they see a video is 1 minute). Each video has a progress bar for the task (not in `wave`, where it would act like a clock), and an outro with the logo and a follow line. Text stays out of the bottom area that captions cover on Shorts/TikTok/Reels.
 
 ## Make a video
 ```bash

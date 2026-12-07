@@ -13,7 +13,7 @@ Modes:
              escapes shatters and adds a new ball.
   bricks   - balls smash a wall of neon bricks; the floor has a moving x2 zone.
   wave     - pendulum wave: rows of swinging balls drift out of sync, make
-             patterns, and line up again at the end (with a countdown).
+             patterns, and line up again at the end. No timer on screen.
 
 Every seed also picks its own colour palette, background, ball style, hook text,
 question, sound instrument, musical scale and key, so no two videos look or
@@ -511,6 +511,7 @@ def pan_of(x):
 class Scene:
     mode = ""
     hook_y = HOOK_Y
+    show_bar = True
 
     def __init__(self, seed, theme, sfx):
         self.seed = seed
@@ -584,7 +585,9 @@ class Scene:
         elif t < 7.5:
             a = int(255 * min(1, (t - 2.6) / 0.3, (7.5 - t) / 0.5))
             text(surf, font, self.hint, 48, acc, (cx, self.hook_y), alpha=a)
-        # 3) progress bar
+        # 3) progress bar (task progress only; never a clock, so wave mode has none)
+        if not self.show_bar:
+            return self.draw_outro(surf, font, logo)
         p = 1.0 if self.done_at is not None else max(0.0, min(1.0, self.progress()))
         bw, bh = 640, 10
         x0 = cx - bw // 2
@@ -592,7 +595,11 @@ class Scene:
         if p > 0:
             pygame.draw.rect(surf, acc, (x0, BAR_Y, max(bh, int(bw * p)), bh), border_radius=5)
             pygame.draw.circle(surf, (255, 255, 255), (x0 + max(bh // 2, int(bw * p) - bh // 2), BAR_Y + bh // 2), 8)
-        # 4) outro: logo + follow line
+        self.draw_outro(surf, font, logo)
+
+    def draw_outro(self, surf, font, logo):
+        cx = W // 2
+        t = self.t
         if self.done_at is not None:
             a = (t - self.done_at - 1.4) / 0.8
             if a > 0:
@@ -1215,6 +1222,7 @@ class WaveScene(Scene):
     """Pendulum wave seen from above: row k swings (base+k) times before all rows
     line up again at time T."""
     mode = "wave"
+    show_bar = False
 
     def __init__(self, seed, theme, sfx):
         super().__init__(seed, theme, sfx)
@@ -1280,10 +1288,8 @@ class WaveScene(Scene):
     def draw_ui(self, surf, font):
         cx = W // 2
         if self.done_at is None:
-            text(surf, font, self.question, 56, (255, 255, 255), (cx, 262))
-            left = max(0.0, self.T - self.t)
-            text(surf, font, f"{int(left) // 60}:{int(left) % 60:02d}", 104, (255, 255, 255), (cx, 380))
-            text(surf, font, "UNTIL PERFECT SYNC", 30, (170, 175, 200), (cx, 455), shadow=False)
+            # no countdown / timer on screen: it tells viewers how long the video is
+            text(surf, font, self.question, 60, (255, 255, 255), (cx, 300))
         else:
             text(surf, font, self.win_msg, 110, self.theme.accent, (cx, 300))
 
