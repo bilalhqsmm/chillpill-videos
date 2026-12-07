@@ -1,0 +1,19 @@
+{
+  "mode": "wave",
+  "seed": 817839,
+  "duration": 69.73,
+  "finish": 65.73,
+  "palette": "rainbow",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "ring",
+  "sound": "pluck / F major-penta",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "Wait for the perfect sync",
+  "hint": "Same start. Different speeds.",
+  "win": "PERFECT SYNC!",
+  "remake": "python3 code/satisfy.py --mode wave --seed 817839 --out 06-wave.mp4"
+}

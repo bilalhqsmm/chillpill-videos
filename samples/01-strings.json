@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 661342,
+  "duration": 69.3,
+  "finish": 65.3,
+  "palette": "mint",
+  "background": [
+    2,
+    6,
+    13
+  ],
+  "ball_style": "core",
+  "sound": "glass / D major-penta",
+  "hook": "TRY NOT TO REWATCH",
+  "question": "1 ball vs 523 strings",
+  "hint": "Every x2 = twice the power",
+  "win": "ALL GONE!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 661342 --out 01-strings.mp4"
+}

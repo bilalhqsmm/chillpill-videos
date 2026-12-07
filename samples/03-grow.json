@@ -1,0 +1,19 @@
+{
+  "mode": "grow",
+  "seed": 955174,
+  "duration": 66.6,
+  "finish": 62.6,
+  "palette": "rainbow",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "ring",
+  "sound": "soft / F dorian + pad",
+  "hook": "WAIT FOR THE END",
+  "question": "Will it get too big?",
+  "hint": "Each hit makes it bigger",
+  "win": "FILLED!",
+  "remake": "python3 code/satisfy.py --mode grow --seed 955174 --out 03-grow.mp4"
+}
