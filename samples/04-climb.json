@@ -1,0 +1,19 @@
+{
+  "mode": "climb",
+  "seed": 279754,
+  "duration": 64.97,
+  "finish": 60.97,
+  "palette": "candy",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "kalimba / F egyptian + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "Can it climb 393 strings?",
+  "hint": "Every bounce = higher",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode climb --seed 279754 --out 04-climb.mp4"
+}

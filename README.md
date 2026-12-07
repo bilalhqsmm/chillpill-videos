@@ -1,6 +1,6 @@
 # Chill Pill: satisfying neon physics videos
 
-A faceless channel that posts a daily "satisfying" physics video (vertical 1080x1920, 30fps, about 40-55s, with generated impact sounds).
+A faceless channel that posts daily "satisfying" physics videos (vertical 1080x1920, 30fps, stereo generated sound). **Every video is at least 61.5 s long** (TikTok Creator Rewards needs more than 1 minute).
 
 ## Accounts
 All of these are in the Metricool brand **"Chill Pill"**.
@@ -16,24 +16,40 @@ All of these are in the Metricool brand **"Chill Pill"**.
 - `brand/youtube-banner.png`: the YouTube channel banner
 
 ## Video modes
-| Mode | What happens | Hook |
-|---|---|---|
-| `strings` | Balls fall into a box of neon strings and snap them like rubber bands. A moving "x2" zone on the ceiling doubles any ball that touches it. | Can they snap all N strings? |
-| `rings` | A ball is trapped inside rotating rainbow rings with gaps. Each ring it escapes shatters and adds a ball. | Can it escape all N rings? |
-| `grow` | A ball grows on every bounce inside a circle and paints a rainbow trail until it fills the circle. | Can it fill the circle? |
-| `climb` | The ball bounces higher each time and snaps strings hanging at the top. | Can it touch the top? |
+| Mode | What happens |
+|---|---|
+| `strings` | Balls fall into a box of neon strings and snap them like rubber bands. A moving x2 zone on the ceiling doubles any ball that touches it. |
+| `climb` | The ball bounces higher each time and snaps strings hanging at the top. The floor has the x2 zone. |
+| `rings` | A ball is trapped inside 24-30 rotating rings with gaps. Each ring it escapes shatters and adds a ball. |
+| `grow` | A ball grows on every bounce inside a circle and paints a trail until it fills the circle. |
+| `bricks` (new) | Balls smash a wall of neon bricks. A moving x2 zone on the floor doubles balls. |
+| `wave` (new) | Pendulum wave: rows of balls swing at slightly different speeds, make patterns, and line up again at the end, with a countdown. |
+
+## What changes on every video (from the seed)
+So that no two videos look the same (helps against YouTube "repetitive content"):
+- **Colours**: 13 palettes (ice, sunset, toxic, candy, ember, aurora, ocean, gold, sakura, mint, lava, grape, rainbow), 7 background tints, 3 ball styles. Applies to all modes.
+- **Text**: the big hook on the very first frame ("WAIT FOR THE END", "TURN YOUR SOUND ON", ...), the question, the rule hint, the win message and the follow line are each picked from a pool.
+- **Sound**: 6 instruments (pluck, marimba, bell, glass, kalimba, soft) x 7 scales x 8 keys, optional soft pad. Stereo: sounds are panned to where they happen. Loudness is normalised to -14 LUFS.
+- **Layout and physics**: ball size, gravity, number of strings/rings/bricks/rows, zone size and speed.
+
+Each video also has a progress bar, and an outro with the logo and a follow line. Text stays out of the bottom area that captions cover on Shorts/TikTok/Reels.
 
 ## Make a video
 ```bash
 pip install numpy pygame        # ffmpeg must be installed as well
-# daily random video (picks a mode and a seed that ends in about 38-56s)
-python3 code/satisfy.py --mode random --out today.mp4 --watermark @chill0pill
+# daily random video: picks a mode and a seed that finishes in 57-68 s (61.5-72 s total)
+python3 code/satisfy.py --mode random --out today.mp4
 # remake an exact video
-python3 code/satisfy.py --mode rings --seed 2 --out rings.mp4
+python3 code/satisfy.py --mode rings --seed 659708 --out rings.mp4
+# force a look or sound
+python3 code/satisfy.py --mode wave --palette ocean --instrument bell --scale in-sen --out w.mp4
+python3 code/satisfy.py --list   # all modes, palettes, instruments, scales
 ```
-The samples used these settings: `01-strings` = strings, seed 1; `02-rings` = rings, seed 2; `03-grow` = grow, seed 5.
+Every render also writes a `.json` file next to the video with the mode, seed, palette, sound, hook and question (useful for the title and caption). The watermark defaults to "Chill Pill" (`--watermark ""` turns it off). A render takes about 4 minutes on a 4-core machine.
+
+`samples/` has one video per mode; the `.json` next to each one has its exact remake command.
 
 ## Plans
-- Post one video a day to all 3 accounts through Metricool. Raw GitHub links to the mp4 files can be used as media URLs.
+- Post two videos a day to all 3 accounts through Metricool. Raw GitHub links to the mp4 files can be used as media URLs.
 - A version with beats or music synced to the video is planned for later.
 - New mechanics can be added to the generator. The channel covers all kinds of satisfying videos, not only balls and rings.

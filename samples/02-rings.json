@@ -1,0 +1,19 @@
+{
+  "mode": "rings",
+  "seed": 659708,
+  "duration": 62.03,
+  "finish": 58.03,
+  "palette": "sakura",
+  "background": [
+    9,
+    4,
+    7
+  ],
+  "ball_style": "core",
+  "sound": "marimba / Bb in-sen + pad",
+  "hook": "TRY NOT TO REWATCH",
+  "question": "Can it get out?",
+  "hint": "Every ring broken = +1 ball",
+  "win": "ALL RINGS BROKEN!",
+  "remake": "python3 code/satisfy.py --mode rings --seed 659708 --out 02-rings.mp4"
+}
