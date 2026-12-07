@@ -433,6 +433,8 @@ class Ropes:
             r[3] += dt
         if sum(1 for r in self.ropes if r[3] >= self.LIFE) > 60:
             self.compact()
+            if len(self.P) == 0:
+                return
         P, Q = self.P, self.Q
         vel = (P - Q) * 0.985
         Q[:] = P

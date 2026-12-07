@@ -1,0 +1,19 @@
+{
+  "mode": "rings",
+  "seed": 879631,
+  "duration": 68.23,
+  "finish": 64.23,
+  "palette": "ember",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "ring",
+  "sound": "bell / Bb egyptian + pad",
+  "hook": "BREATHE AND WATCH",
+  "question": "Can it get out?",
+  "hint": "Every ring broken = +1 ball",
+  "win": "ALL RINGS BROKEN!",
+  "remake": "python3 code/satisfy.py --mode rings --seed 879631 --out 11-dec14-5am.mp4"
+}

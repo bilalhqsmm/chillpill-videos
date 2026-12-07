@@ -1,0 +1,19 @@
+{
+  "mode": "climb",
+  "seed": 796657,
+  "duration": 66.9,
+  "finish": 62.9,
+  "palette": "sunset",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "solid",
+  "sound": "marimba / F dorian + pad",
+  "hook": "RELAX AND WATCH",
+  "question": "Can it climb 377 strings?",
+  "hint": "Floor x2 = DOUBLE",
+  "win": "IT TOUCHED THE TOP!",
+  "remake": "python3 code/satisfy.py --mode climb --seed 796657 --out 07-dec12-5am.mp4"
+}

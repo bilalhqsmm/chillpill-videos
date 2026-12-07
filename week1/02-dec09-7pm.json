@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 656966,
+  "duration": 62.33,
+  "finish": 58.33,
+  "palette": "ice",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "ring",
+  "sound": "bell / C hirajoshi + pad",
+  "hook": "RELAX AND WATCH",
+  "question": "1 ball vs 563 strings",
+  "hint": "Touch the x2 zone = DOUBLE",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 656966 --out 02-dec09-7pm.mp4"
+}

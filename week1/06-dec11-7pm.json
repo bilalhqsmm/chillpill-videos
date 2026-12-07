@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 347147,
+  "duration": 64.37,
+  "finish": 60.37,
+  "palette": "candy",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "core",
+  "sound": "soft / A dorian + pad",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "Can they snap all 585 strings?",
+  "hint": "Touch the x2 zone = DOUBLE",
+  "win": "ALL GONE!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 347147 --out 06-dec11-7pm.mp4"
+}

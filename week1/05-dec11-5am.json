@@ -1,0 +1,19 @@
+{
+  "mode": "grow",
+  "seed": 710121,
+  "duration": 71.83,
+  "finish": 67.83,
+  "palette": "rainbow",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "solid",
+  "sound": "kalimba / Bb in-sen + pad",
+  "hook": "DON'T SKIP THIS",
+  "question": "How many bounces to fill it?",
+  "hint": "Each hit makes it bigger",
+  "win": "FILLED!",
+  "remake": "python3 code/satisfy.py --mode grow --seed 710121 --out 05-dec11-5am.mp4"
+}
