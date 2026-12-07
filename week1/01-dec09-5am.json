@@ -1,0 +1,19 @@
+{
+  "mode": "climb",
+  "seed": 711860,
+  "duration": 68.2,
+  "finish": 64.2,
+  "palette": "toxic",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "pluck / Eb hirajoshi",
+  "hook": "TRY NOT TO REWATCH",
+  "question": "Will it reach the top?",
+  "hint": "Every bounce = higher",
+  "win": "IT TOUCHED THE TOP!",
+  "remake": "python3 code/satisfy.py --mode climb --seed 711860 --out 01-dec09-5am.mp4"
+}

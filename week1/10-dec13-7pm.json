@@ -1,0 +1,19 @@
+{
+  "mode": "wave",
+  "seed": 797438,
+  "duration": 62.77,
+  "finish": 58.77,
+  "palette": "ocean",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "pluck / E in-sen + pad",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "Will they line up again?",
+  "hint": "Each row swings a bit faster",
+  "win": "PERFECT SYNC!",
+  "remake": "python3 code/satisfy.py --mode wave --seed 797438 --out 10-dec13-7pm.mp4"
+}

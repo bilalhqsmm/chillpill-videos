@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 990776,
+  "duration": 63.63,
+  "finish": 59.63,
+  "palette": "gold",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "ring",
+  "sound": "bell / Bb lydian",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "1 ball vs 544 strings",
+  "hint": "x2 zone = 2 balls",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 990776 --out 09-dec13-5am.mp4"
+}

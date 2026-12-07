@@ -1,0 +1,19 @@
+{
+  "mode": "bricks",
+  "seed": 135391,
+  "duration": 64.77,
+  "finish": 60.77,
+  "palette": "lava",
+  "background": [
+    2,
+    6,
+    13
+  ],
+  "ball_style": "ring",
+  "sound": "pluck / F dorian + pad",
+  "hook": "WATCH TILL THE END",
+  "question": "1 ball vs 480 bricks",
+  "hint": "Floor x2 zone = DOUBLE",
+  "win": "WALL DESTROYED!",
+  "remake": "python3 code/satisfy.py --mode bricks --seed 135391 --out 04-dec10-7pm.mp4"
+}
