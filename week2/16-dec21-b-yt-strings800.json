@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 146726,
+  "duration": 68.33,
+  "finish": 64.33,
+  "palette": "lava",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "solid",
+  "sound": "pluck / Bb hirajoshi",
+  "hook": "THIS WILL CALM YOU",
+  "question": "1 ball vs 800 strings",
+  "hint": "Every x2 = twice the power",
+  "win": "ALL GONE!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 146726 --n 800 --palette lava --question \"1 ball vs 800 strings\" --out 16-dec21-b-yt-strings800.mp4"
+}

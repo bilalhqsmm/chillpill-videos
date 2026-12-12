@@ -1,0 +1,19 @@
+{
+  "mode": "galton",
+  "seed": 988529,
+  "duration": 65.87,
+  "finish": 61.87,
+  "palette": "candy",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "core",
+  "sound": "marimba / Bb minor-penta + pad",
+  "hook": "99% CAN'T LOOK AWAY",
+  "question": "1000 balls. Where do most land?",
+  "hint": "Every pin = 50/50",
+  "win": "MOST LAND IN THE MIDDLE!",
+  "remake": "python3 code/satisfy.py --mode galton --seed 988529 --n 1000 --palette candy --question \"1000 balls. Where do most land?\" --out 03-dec16-5am-galton.mp4"
+}

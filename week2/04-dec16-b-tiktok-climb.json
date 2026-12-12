@@ -1,0 +1,19 @@
+{
+  "mode": "climb",
+  "seed": 510482,
+  "duration": 70.73,
+  "finish": 66.73,
+  "palette": "ember",
+  "background": [
+    9,
+    4,
+    7
+  ],
+  "ball_style": "solid",
+  "sound": "pluck / C in-sen + pad",
+  "hook": "TRY NOT TO REWATCH",
+  "question": "Will it reach the top this time?",
+  "hint": "Floor x2 = DOUBLE",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode climb --seed 510482 --palette ember --question \"Will it reach the top this time?\" --out 04-dec16-b-tiktok-climb.mp4"
+}

@@ -1,0 +1,19 @@
+{
+  "mode": "rings",
+  "seed": 443400,
+  "duration": 67.17,
+  "finish": 63.17,
+  "palette": "ocean",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "ring",
+  "sound": "marimba / F lydian",
+  "hook": "WAIT FOR IT...",
+  "question": "Which ring breaks last?",
+  "hint": "Each escape adds a ball",
+  "win": "FREEDOM!",
+  "remake": "python3 code/satisfy.py --mode rings --seed 443400 --palette ocean --question \"Which ring breaks last?\" --out 07-dec17-b-rings.mp4"
+}

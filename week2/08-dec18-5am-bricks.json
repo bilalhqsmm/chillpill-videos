@@ -1,0 +1,19 @@
+{
+  "mode": "bricks",
+  "seed": 927258,
+  "duration": 61.5,
+  "finish": 57.2,
+  "palette": "sunset",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "soft / E minor-penta",
+  "hook": "WAIT FOR THE END",
+  "question": "Guess how many balls at the end",
+  "hint": "Hit the x2 zone = 2 balls",
+  "win": "WALL DESTROYED!",
+  "remake": "python3 code/satisfy.py --mode bricks --seed 927258 --palette sunset --question \"Guess how many balls at the end\" --out 08-dec18-5am-bricks.mp4"
+}

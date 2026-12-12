@@ -50,7 +50,8 @@ HOOK_Y = 165
 BAR_Y = 1622
 WM_Y = 1665
 
-MODES = ["strings", "climb", "rings", "grow", "bricks", "wave"]
+MODES = ["strings", "climb", "rings", "grow", "bricks", "wave",
+         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "..", "brand", "logo.png")
@@ -104,6 +105,14 @@ QUESTIONS = {
                 "Can they clear the wall?", "How fast will {n} bricks fall?"],
     "wave":    ["Will they line up again?", "Wait for the perfect sync", "{n} balls. 1 perfect moment",
                 "Can you spot the patterns?", "Watch them sync up again"],
+    "gears":   ["2x or miss? Will the ring burst?", "Can they fill the ring?", "Caught = 2x. Will it burst?"],
+    "galton":  ["Guess where most balls land", "{n} balls. Where do most land?", "Left, middle or right?"],
+    "planets": ["What's waiting at the top?", "Can they make the Sun?", "What comes after Jupiter?"],
+    "harp":    ["Every string plays a note", "Can they play all {n} notes?", "{n} strings. {n} notes."],
+    "battle":  ["Red vs Blue: who takes the ring?", "Who owns the ring at the end?", "Red or Blue?"],
+    "heart":   ["Can they fill the heart?", "Every bounce = 2 balls. Fill it?", "How fast will the heart fill?"],
+    "laser":   ["How many survive the lasers?", "{n} balls vs lasers", "Guess how many survive"],
+    "star":    ["1 ball vs a neon star", "Can they cut the whole star?", "How many pieces?"],
 }
 HINTS = {
     "strings": ["Touch the x2 zone = DOUBLE", "x2 zone = 2 balls", "Every x2 = twice the power"],
@@ -112,6 +121,14 @@ HINTS = {
     "grow":    ["Every bounce = it grows", "Each hit makes it bigger", "Bigger on every bounce"],
     "bricks":  ["Floor x2 zone = DOUBLE", "Hit the x2 zone = 2 balls", "Every x2 = more balls"],
     "wave":    ["Each row swings a bit faster", "Same start. Different speeds.", "Listen to the patterns"],
+    "gears":   ["Caught between gears = 2X", "Into the gap = 2 balls", "Missed = gone"],
+    "galton":  ["Every pin = 50/50", "Left or right at every pin", "Every pin: 50/50 chance"],
+    "planets": ["2 same planets = 1 bigger", "Same planets merge", "Merge to grow"],
+    "harp":    ["Every string = its own note", "Low notes left, high right", "Sound on"],
+    "battle":  ["Hit a tile = it changes colour", "Red ball paints red", "Every hit flips a tile"],
+    "heart":   ["Every bounce = 2 balls", "1 bounce = 2 balls", "Bounce = double"],
+    "laser":   ["Touch a laser = pop", "A new laser every few seconds", "Avoid the beams"],
+    "star":    ["Every few seconds +1 ball", "The ball cuts the star", "Cut every piece"],
 }
 WINS = {
     "strings": ["ALL SNAPPED!", "CLEAN SWEEP!", "ALL GONE!"],
@@ -120,6 +137,14 @@ WINS = {
     "grow":    ["FILLED!", "100%!", "PERFECT FIT!"],
     "bricks":  ["WALL DESTROYED!", "ALL BRICKS GONE!", "CLEARED!"],
     "wave":    ["PERFECT SYNC!", "LINED UP!", "IN SYNC!"],
+    "gears":   ["IT BURST!", "RING FULL!", "BOOM!"],
+    "galton":  ["BELL CURVE!", "A PERFECT CURVE!", "MOST LAND IN THE MIDDLE!"],
+    "planets": ["THE SUN!", "THEY MADE THE SUN!", "SUN UNLOCKED!"],
+    "harp":    ["ALL NOTES PLAYED!", "SONG COMPLETE!", "ALL SNAPPED!"],
+    "battle":  ["RED WINS!", "BLUE WINS!"],
+    "heart":   ["HEART FULL!", "FILLED!", "100% LOVE!"],
+    "laser":   ["SURVIVED!"],
+    "star":    ["STAR DESTROYED!", "ALL PIECES CUT!", "NOTHING LEFT!"],
 }
 FOLLOWS = ["Follow for your daily chill pill", "Follow for more satisfying videos",
            "A new chill pill every day", "Follow to relax every day"]
@@ -408,6 +433,33 @@ class Ropes:
         self.deg = np.maximum(np.bincount(np.concatenate([self.ci, self.cj]), minlength=len(self.P)), 1) * 0.6
         self.ropes.append([start, n, colour, 0.0])
 
+    def add_seg(self, pin, free, colour, kick, shrink=0.5):
+        """like add(), but for any direction: pin and free are (x, y), kick is (vx, vy)"""
+        pin = np.asarray(pin, float)
+        free = np.asarray(free, float)
+        L = float(np.hypot(*(free - pin)))
+        n = int(max(3, min(10, L / 60)))
+        u = np.linspace(0, 1, n)[:, None]
+        pts = pin + (free - pin) * u
+        start = len(self.P)
+        prev = pts.copy()
+        w = (np.linspace(0, 1, n) ** 1.5)[:, None]
+        prev -= np.asarray(kick, float) * w / (FPS * SUB)
+        self.P = np.vstack([self.P, pts])
+        self.Q = np.vstack([self.Q, prev])
+        pinm = np.zeros(n, bool)
+        pinm[0] = True
+        self.pin = np.concatenate([self.pin, pinm])
+        seg = max(L / (n - 1) * shrink, 6.0)
+        ci = [np.arange(start, start + n - 1), np.arange(start, start + n - 2)]
+        cj = [np.arange(start + 1, start + n), np.arange(start + 2, start + n)]
+        rs = [np.full(n - 1, seg), np.full(n - 2, seg * 1.9)]
+        self.ci = np.concatenate([self.ci] + ci)
+        self.cj = np.concatenate([self.cj] + cj)
+        self.rest = np.concatenate([self.rest] + rs)
+        self.deg = np.maximum(np.bincount(np.concatenate([self.ci, self.cj]), minlength=len(self.P)), 1) * 0.6
+        self.ropes.append([start, n, colour, 0.0])
+
     def compact(self):
         keep = [r for r in self.ropes if r[3] < self.LIFE]
         if not keep:
@@ -618,7 +670,7 @@ class Scene:
 
 # --------------------------------------------------------------------------- strings / climb
 class StringsScene(Scene):
-    def __init__(self, seed, theme, sfx, climb=False):
+    def __init__(self, seed, theme, sfx, climb=False, nstr=None):
         super().__init__(seed, theme, sfx)
         self.mode = "climb" if climb else "strings"
         r = self.rng
@@ -628,6 +680,8 @@ class StringsScene(Scene):
         self.g = r.uniform(2100, 2500)
         self.br = r.randint(13, 17)
         n = r.randint(520, 640) if not climb else r.randint(330, 400)
+        if nstr:
+            n = nstr
         self.nstr = n
         if not climb:
             ys = np.linspace(self.y0 + 420, self.y1 - 8, n)
@@ -1296,12 +1350,1519 @@ class WaveScene(Scene):
             text(surf, font, self.win_msg, 110, self.theme.accent, (cx, 300))
 
 
+# --------------------------------------------------------------------------- shared (week 2)
+def burst_parts(rng, x, y, col, k=8, sp=(150, 480), up=150):
+    out = []
+    for _ in range(k):
+        a = rng.uniform(0, 6.28)
+        s = rng.uniform(*sp)
+        out.append([x, y, math.cos(a) * s, math.sin(a) * s - up, 1.0, col])
+    return out
+
+
+def step_parts(parts, dt, g=1400, decay=0.9):
+    for p in parts:
+        p[3] += g * dt
+        p[0] += p[2] * dt
+        p[1] += p[3] * dt
+        p[4] -= dt * decay
+    return [p for p in parts if p[4] > 0]
+
+
+def draw_parts(surf, parts, size=4):
+    for x, y, vx, vy, life, col in parts:
+        pygame.draw.circle(surf, scale_col(col, min(1.0, life)), (x, y), size)
+
+
+def seg_dist(P, a, b):
+    """distance from points P (n,2) to segment a-b"""
+    ab = b - a
+    t = np.clip(((P - a) @ ab) / (ab @ ab + 1e-9), 0, 1)
+    q = a + t[:, None] * ab
+    return np.sqrt(((P - q) ** 2).sum(1))
+
+
+def in_poly(xs, ys, poly):
+    """vectorised even-odd point in polygon"""
+    inside = np.zeros(xs.shape, bool)
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        cond = ((y1 > ys) != (y2 > ys))
+        xint = (x2 - x1) * (ys - y1) / ((y2 - y1) + 1e-12) + x1
+        inside ^= cond & (xs < xint)
+    return inside
+
+
+# --------------------------------------------------------------------------- gears
+def gear_poly(c, rb, rt, teeth, ang):
+    pts = []
+    m = teeth * 4
+    for k in range(m):
+        a = ang + k * 2 * math.pi / m
+        rr = rt if (k % 4) in (1, 2) else rb
+        pts.append((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)))
+    return pts
+
+
+class GearsScene(Scene):
+    """Balls drop onto two spinning gears. A ball that falls into the gap where the
+    teeth meet is caught and comes out as 2 balls (x2) into the ring below; any other
+    ball is flung off the gears and missed. When the ring is full it bursts."""
+    mode = "gears"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.cy = 880.0
+        self.rb, self.rt = 146.0, 176.0
+        self.off = 170.0
+        self.gc = [np.array([540 - self.off, self.cy]), np.array([540 + self.off, self.cy])]
+        self.spin = [-1, 1]  # left gear's top moves left, right gear's top moves right
+        self.teeth = r.randint(10, 13)
+        self.omega = r.uniform(1.0, 1.4)
+        self.ang0 = r.random() * 6.28
+        self.ring_c = np.array([540.0, 1340.0])
+        self.ring_R = 200.0
+        self.target = n or r.randint(100, 120)
+        self.fill = 0
+        self.g = 1700.0
+        self.br = 12
+        self.balls = []  # [x, y, vx, vy, state, hue]  state 0 drop, 1 doubled, 2 missed
+        self.drop_amp = r.uniform(250, 330)
+        self.drop_sp = r.uniform(0.7, 1.0)
+        self.drop_ph = r.random() * 6.28
+        self.rate0 = r.uniform(1.4, 1.8)
+        self.rate1 = r.uniform(0.085, 0.11)
+        self.acc = 0.6  # first ball right away
+        self.caught = 0
+        self.missed = 0
+        self.parts = []
+        self.frags = []
+        self.splash = 0.0
+        self.pick_text(self.target)
+
+    def drop_x(self):
+        return 540 + self.drop_amp * math.sin(self.t * self.drop_sp + self.drop_ph)
+
+    def progress(self):
+        return self.fill / self.target
+
+    def finished(self):
+        return self.fill >= self.target
+
+    def gear_ang(self, k):
+        a = self.ang0 + self.omega * self.t
+        return a if k == 0 else -a + math.pi / self.teeth
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(2), 1.1, 0)
+        c = self.ring_c
+        for k in range(36):
+            a = k / 36 * 6.28
+            sp = self.rng.uniform(300, 700)
+            self.frags.append([c[0] + math.cos(a) * self.ring_R, c[1] + math.sin(a) * self.ring_R,
+                               math.cos(a) * sp, math.sin(a) * sp - 300, a, self.rng.uniform(-6, 6), 1.0])
+        for k in range(160):
+            a = self.rng.uniform(0, 6.28)
+            rr = self.rng.uniform(0, self.ring_R * 0.9)
+            sp = self.rng.uniform(250, 900)
+            col = self.theme.ball(self.rng.random(), self.t)
+            self.parts.append([c[0] + math.cos(a) * rr, c[1] + math.sin(a) * rr, math.cos(a) * sp,
+                               math.sin(a) * sp - 400, 1.6, col])
+        self.fill = self.target
+
+    def step(self, dt):
+        r = self.br
+        if self.done_at is None:
+            rate = self.rate0 + self.rate1 * self.t
+            self.acc += rate * dt
+            while self.acc >= 1:
+                self.acc -= 1
+                self.balls.append([self.drop_x() + self.rng.uniform(-6, 6), 600.0,
+                                   self.rng.uniform(-40, 40), 120.0, 0, self.rng.random()])
+        keep = []
+        for b in self.balls:
+            b[3] += self.g * dt
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            if b[4] == 0:
+                # caught in the nip?
+                if abs(b[0] - 540) < 24 and b[1] > self.cy - 92:
+                    self.caught += 1
+                    self.counter = self.caught
+                    self.pop = 1.0
+                    for s in (-1, 1):
+                        keep.append([540 + s * 10, self.cy + 60, s * self.rng.uniform(70, 170),
+                                     self.rng.uniform(150, 260), 1, (b[5] + (0.37 if s > 0 else 0)) % 1])
+                    self.audio.add(self.t, "double", self.sfx.note(9) * (1 + 0.004 * min(self.caught, 90)), 0.6, 0)
+                    continue
+                for k in (0, 1):
+                    c = self.gc[k]
+                    dx, dy = b[0] - c[0], b[1] - c[1]
+                    dist = math.hypot(dx, dy)
+                    if dist < self.rt + r:
+                        nx, ny = dx / dist, dy / dist
+                        b[0], b[1] = c[0] + nx * (self.rt + r), c[1] + ny * (self.rt + r)
+                        vn = b[2] * nx + b[3] * ny
+                        if vn < 0:
+                            b[2] -= 1.55 * vn * nx
+                            b[3] -= 1.55 * vn * ny
+                            tx, ty = -ny, nx
+                            surf_v = self.spin[k] * self.omega * self.rt * 1.6
+                            vt = b[2] * tx + b[3] * ty
+                            dv = (surf_v - vt) * 0.5
+                            b[2] += dv * tx
+                            b[3] += dv * ty
+                            if abs(vn) > 250:
+                                self.audio.add(self.t, "bounce", self.sfx.note(5), 0.25, pan_of(b[0]))
+                if b[1] > self.cy + 40:
+                    b[4] = 2
+                    self.missed += 1
+            elif b[4] == 1:
+                d = math.hypot(b[0] - self.ring_c[0], b[1] - self.ring_c[1])
+                if d < self.ring_R - r * 2 and b[1] > self.ring_c[1] - self.ring_R + 40:
+                    if self.done_at is None:
+                        self.fill += 1
+                        self.splash = 1.0
+                        k = int(self.fill / self.target * 14)
+                        self.audio.add(self.t, "hit", self.sfx.note(k + 2), 0.55, pan_of(b[0]))
+                    continue
+            if b[1] > H + 40:
+                continue
+            keep.append(b)
+        self.balls = keep
+        self.parts = step_parts(self.parts, dt, 1300, 0.7)
+        for f in self.frags:
+            f[3] += 1300 * dt
+            f[0] += f[2] * dt
+            f[1] += f[3] * dt
+            f[4] += f[5] * dt
+            f[6] -= dt * 0.6
+        self.frags = [f for f in self.frags if f[6] > 0]
+        self.splash = max(0.0, self.splash - dt * 3)
+
+    def level_y(self):
+        """liquid surface height for the current fill (area fraction -> height)"""
+        f = min(1.0, self.fill / self.target)
+        lo, hi = -1.0, 1.0
+        for _ in range(30):  # solve segment area fraction
+            m = (lo + hi) / 2
+            a = (math.acos(-m) - (-m) * math.sqrt(1 - m * m)) / math.pi
+            if a < f:
+                lo = m
+            else:
+                hi = m
+        h = (lo + hi) / 2
+        return self.ring_c[1] + self.ring_R - (h + 1) * self.ring_R
+
+    def draw(self, surf, font):
+        th = self.theme
+        # dropper
+        dx = self.drop_x()
+        if self.done_at is None:
+            pygame.draw.polygon(surf, th.accent, [(dx - 34, 560), (dx + 34, 560), (dx + 12, 590), (dx - 12, 590)], 3)
+        # ring + liquid
+        c, R = self.ring_c, self.ring_R
+        if self.done_at is None:
+            ly = self.level_y()
+            liq = pygame.Surface((W, H), pygame.SRCALPHA)
+            col = th.ball(0.5, self.t, 0.03)
+            pygame.draw.circle(liq, (*scale_col(col, 0.55), 170), c, R - 8)
+            liq.fill((0, 0, 0, 0), (0, 0, W, int(ly)))
+            wob = 6 + 10 * self.splash
+            pts = [(x, ly + math.sin(x * 0.03 + self.t * 5) * wob) for x in range(int(c[0] - R), int(c[0] + R) + 1, 12)]
+            surf.blit(liq, (0, 0))
+            for i in range(len(pts) - 1):
+                if math.hypot(pts[i][0] - c[0], pts[i][1] - c[1]) < R - 8:
+                    pygame.draw.line(surf, (255, 255, 255), pts[i], pts[i + 1], 3)
+            pygame.draw.circle(surf, th.grad(0.2), c, R, 7)
+            pygame.draw.circle(surf, scale_col(th.grad(0.2), 0.5), c, R + 10, 2)
+            self.pct_pos = (c[0], c[1] - 10)
+        for f in self.frags:
+            x, y, vx, vy, a, av, life = f
+            d = 22
+            pygame.draw.line(surf, scale_col(th.grad(0.2), min(1, life)), (x - math.cos(a + 1.57) * d, y - math.sin(a + 1.57) * d),
+                             (x + math.cos(a + 1.57) * d, y + math.sin(a + 1.57) * d), 7)
+        # gears
+        for k in (0, 1):
+            col = th.grad(0.15 + 0.7 * k)
+            pts = gear_poly(self.gc[k], self.rb, self.rt, self.teeth, self.gear_ang(k))
+            pygame.draw.polygon(surf, scale_col(col, 0.18), pts)
+            pygame.draw.polygon(surf, col, pts, 4)
+            pygame.draw.circle(surf, col, self.gc[k], 46, 4)
+            a = self.gear_ang(k)
+            for s in range(5):
+                aa = a + s * 2 * math.pi / 5
+                p1 = (self.gc[k][0] + math.cos(aa) * 46, self.gc[k][1] + math.sin(aa) * 46)
+                p2 = (self.gc[k][0] + math.cos(aa) * (self.rb - 14), self.gc[k][1] + math.sin(aa) * (self.rb - 14))
+                pygame.draw.line(surf, scale_col(col, 0.7), p1, p2, 4)
+            pygame.draw.circle(surf, (255, 255, 255), self.gc[k], 12)
+        # x2 marker at the nip
+        text(surf, font, "x2", 40, th.accent, (540, self.cy - 140), shadow=False)
+        for b in self.balls:
+            col = th.ball(b[5], self.t)
+            if b[4] == 2:
+                col = scale_col((150, 150, 165), 0.6)
+            draw_ball(surf, (b[0], b[1]), self.br, col, th.ball_style)
+        draw_parts(surf, self.parts, 7)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, f"{int(100 * self.fill / self.target)}%", 84, (255, 255, 255), self.ring_c - (0, 10))
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(90 * (1 + 0.25 * self.pop))
+        text(surf, font, f"{self.caught}", s, (255, 255, 255), (cx - 170, 375))
+        text(surf, font, "CAUGHT = 2X", 30, (170, 175, 200), (cx - 170, 445), shadow=False)
+        text(surf, font, f"{self.missed}", 90, (200, 200, 215), (cx + 170, 375))
+        text(surf, font, "MISSED", 30, (170, 175, 200), (cx + 170, 445), shadow=False)
+
+
+# --------------------------------------------------------------------------- galton board
+class GaltonScene(Scene):
+    """1000 balls fall through rows of pins (50/50 left or right at each pin) and
+    pile up into a bell curve."""
+    mode = "galton"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.N = n or 1000
+        self.rows = 12
+        self.dx, self.dy = 64.0, 40.0
+        self.top_y = 610.0
+        self.cx = 540.0
+        self.br = 5
+        self.nb = self.rows + 1
+        self.bx0 = self.cx - self.nb * self.dx / 2
+        self.bin_top = self.top_y + self.rows * self.dy + 20
+        self.bin_bot = 1560.0
+        self.t_row = r.uniform(0.10, 0.12)
+        self.spawn_T = r.uniform(58.5, 62.0) - (0.25 + self.rows * self.t_row + 0.45)
+        self.g = 2400.0
+        rng = np.random.default_rng(seed)
+        self.path = (rng.random((self.N, self.rows)) < 0.5).astype(int)
+        self.cum = np.concatenate([np.zeros((self.N, 1), int), np.cumsum(self.path, 1)], 1)
+        self.t0 = np.arange(self.N) * (self.spawn_T / self.N)
+        self.last_row = np.full(self.N, -1)
+        self.slot = np.full(self.N, -1)
+        self.state = np.zeros(self.N, int)  # 0 waiting, 1 pins, 2 falling, 3 settled
+        self.fall_t = np.zeros(self.N)
+        self.counts = np.zeros(self.nb, int)
+        self.landed = 0
+        self.glow = np.zeros((self.rows, self.rows))
+        self.layer = None
+        self.new_settled = []
+        self.ball_hue = rng.random(self.N)
+        self.pick_text(self.N)
+        self.counter = 0
+
+    def bin_col(self, j):
+        return self.theme.grad(j / (self.nb - 1))
+
+    def progress(self):
+        return self.landed / self.N
+
+    def finished(self):
+        return self.landed >= self.N
+
+    def pin_xy(self, k, j):
+        return self.cx + (j - k / 2) * self.dx, self.top_y + k * self.dy
+
+    def slot_xy(self, j, s):
+        per = 6
+        L, c = divmod(s, per)
+        x = self.bx0 + j * self.dx + 2 + self.br + c * (2 * self.br) - (0 if L % 2 == 0 else 0)
+        y = self.bin_bot - self.br - L * (2 * self.br)
+        return x + 1, y
+
+    def pos(self, i, now):
+        tau = now - self.t0[i] - 0.25
+        if tau < 0:  # dropping from the funnel to the first pin
+            u = 1 + tau / 0.25
+            return self.cx, self.top_y - 70 + 70 * u * u - 5 - self.br
+        k = int(tau / self.t_row)
+        if k >= self.rows:
+            return None
+        u = tau / self.t_row - k
+        x0, y0 = self.pin_xy(k, self.cum[i, k])
+        d = 1 if self.path[i, k] else -1
+        x = x0 + d * self.dx / 2 * u
+        y = y0 + self.dy * u * u - 16 * math.sin(math.pi * u) * (1 - u) - 5 - self.br
+        return x, y
+
+    def step(self, dt):
+        now = self.t + dt
+        idx = np.where((self.state < 3) & (self.t0 <= now))[0]
+        for i in idx:
+            st = self.state[i]
+            if st == 0:
+                self.state[i] = 1
+                st = 1
+            if st == 1:
+                tau = now - self.t0[i] - 0.25
+                k = int(tau / self.t_row) if tau >= 0 else -1
+                if k > self.last_row[i] and 0 <= k < self.rows:
+                    self.last_row[i] = k
+                    j = self.cum[i, k]
+                    self.glow[k, j] = 1.0
+                    if self.rng.random() < 0.18:
+                        self.audio.add(self.t, "bounce", self.sfx.note(12 - k // 2), 0.12,
+                                       pan_of(self.pin_xy(k, j)[0]))
+                if k >= self.rows:
+                    j = self.cum[i, self.rows]
+                    self.slot[i] = self.counts[j]
+                    self.counts[j] += 1
+                    self.state[i] = 2
+                    self.fall_t[i] = now
+            elif st == 2:
+                j = self.cum[i, self.rows]
+                sx, sy = self.slot_xy(j, self.slot[i])
+                y0 = self.top_y + self.rows * self.dy - 5 - self.br
+                tt = now - self.fall_t[i]
+                y = y0 + 300 * tt + 0.5 * self.g * tt * tt
+                if y >= sy:
+                    self.state[i] = 3
+                    self.landed += 1
+                    self.counter = self.landed
+                    self.new_settled.append(i)
+                    self.audio.add(self.t, "hit", self.sfx.note(j + 2), 0.35, pan_of(sx))
+        self.glow = np.maximum(0, self.glow - dt * 5)
+
+    def on_finish(self):
+        super().on_finish()
+
+    def draw(self, surf, font):
+        th = self.theme
+        if self.layer is None:
+            self.layer = pygame.Surface((W, H), pygame.SRCALPHA)
+        for i in self.new_settled:
+            j = self.cum[i, self.rows]
+            sx, sy = self.slot_xy(j, self.slot[i])
+            pygame.draw.circle(self.layer, self.bin_col(j), (sx, sy), self.br)
+        self.new_settled = []
+        # funnel
+        pygame.draw.lines(surf, (90, 95, 120), False, [(self.cx - 120, 520), (self.cx - 18, self.top_y - 60),
+                                                         (self.cx - 18, self.top_y - 40)], 4)
+        pygame.draw.lines(surf, (90, 95, 120), False, [(self.cx + 120, 520), (self.cx + 18, self.top_y - 60),
+                                                         (self.cx + 18, self.top_y - 40)], 4)
+        # pins
+        for k in range(self.rows):
+            col = th.grad(k / (self.rows - 1))
+            for j in range(k + 1):
+                x, y = self.pin_xy(k, j)
+                g = self.glow[k, j]
+                pygame.draw.circle(surf, scale_col(col, 0.55 + 0.45 * g), (x, y), 5 + int(3 * g))
+        # bins
+        for j in range(self.nb + 1):
+            x = self.bx0 + j * self.dx
+            pygame.draw.line(surf, (60, 64, 86), (x, self.bin_top), (x, self.bin_bot), 2)
+        pygame.draw.line(surf, (60, 64, 86), (self.bx0, self.bin_bot + 2), (self.bx0 + self.nb * self.dx, self.bin_bot + 2), 3)
+        surf.blit(self.layer, (0, 0))
+        # moving balls
+        now = self.t
+        for i in np.where((self.state == 1) | (self.state == 2))[0]:
+            if self.state[i] == 1:
+                p = self.pos(i, now)
+                if p is None:
+                    continue
+            else:
+                j = self.cum[i, self.rows]
+                y0 = self.top_y + self.rows * self.dy - 5 - self.br
+                tt = now - self.fall_t[i]
+                bx = self.cx + (j - self.rows / 2) * self.dx
+                sx, sy = self.slot_xy(j, self.slot[i])
+                p = (bx + (sx - bx) * min(1.0, tt / 0.25), y0 + 300 * tt + 0.5 * self.g * tt * tt)
+            pygame.draw.circle(surf, th.ball(self.ball_hue[i], now), p, self.br + 1)
+            pygame.draw.circle(surf, (255, 255, 255), p, 2)
+        # bell curve at the end
+        if self.done_at is not None:
+            a = min(1.0, (self.t - self.done_at) / 0.8)
+            mu = self.rows / 2
+            sd = math.sqrt(self.rows) / 2
+            pts = []
+            for k in range(161):
+                xj = -0.5 + k / 160 * self.nb
+                dens = self.N / (sd * math.sqrt(2 * math.pi)) * math.exp(-((xj - mu) ** 2) / (2 * sd * sd))
+                h = dens / 6 * (2 * self.br)
+                pts.append((self.bx0 + (xj + 0.5) * self.dx - self.dx / 2 + self.dx / 2, self.bin_bot - h))
+            n = max(2, int(len(pts) * a))
+            pygame.draw.lines(surf, (255, 255, 255), False, pts[:n], 6)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        text(surf, font, f"{self.landed}", 96, (255, 255, 255), (cx, 375))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx, 445), shadow=False)
+
+
+# --------------------------------------------------------------------------- planet merge
+PLANETS = [("MOON", 24, (205, 210, 225)), ("MERCURY", 31, (200, 165, 130)), ("MARS", 40, (240, 100, 60)),
+           ("VENUS", 50, (250, 210, 120)), ("EARTH", 62, (70, 150, 255)), ("NEPTUNE", 76, (80, 110, 255)),
+           ("URANUS", 92, (130, 235, 240)), ("SATURN", 111, (240, 205, 135)), ("JUPITER", 134, (230, 160, 100)),
+           ("SUN", 168, (255, 200, 40))]
+
+
+def draw_planet(surf, k, x, y, r, t=0.0, dim=False):
+    name, _, col = PLANETS[k]
+    if dim:
+        pygame.draw.circle(surf, (40, 42, 58), (x, y), r)
+        pygame.draw.circle(surf, (90, 94, 120), (x, y), r, 2)
+        return
+    if k == 9:  # sun: rays
+        for a in range(16):
+            aa = a / 16 * 6.28 + t * 0.6
+            l = r * (1.22 + 0.06 * math.sin(t * 5 + a))
+            pygame.draw.line(surf, (255, 150, 30), (x + math.cos(aa) * r * 0.9, y + math.sin(aa) * r * 0.9),
+                             (x + math.cos(aa) * l, y + math.sin(aa) * l), max(2, int(r * 0.07)))
+    pygame.draw.circle(surf, scale_col(col, 0.45), (x, y), r)
+    pygame.draw.circle(surf, scale_col(col, 0.75), (x - r * 0.12, y - r * 0.12), r * 0.78)
+    if k == 4:  # earth: land
+        pygame.draw.circle(surf, (60, 200, 110), (x - r * 0.3, y - r * 0.1), r * 0.32)
+        pygame.draw.circle(surf, (60, 200, 110), (x + r * 0.32, y + r * 0.3), r * 0.25)
+    if k == 8:  # jupiter: bands
+        for b in (-0.45, -0.1, 0.3):
+            pygame.draw.line(surf, (190, 110, 70), (x - r * math.sqrt(1 - b * b) * 0.9, y + b * r),
+                             (x + r * math.sqrt(1 - b * b) * 0.9, y + b * r), max(2, int(r * 0.1)))
+    pygame.draw.circle(surf, col, (x, y), r, max(2, int(r * 0.09)))
+    pygame.draw.circle(surf, (255, 255, 255), (x - r * 0.35, y - r * 0.35), max(2, r * 0.13))
+    if k == 7:  # saturn ring
+        rect = pygame.Rect(0, 0, r * 2.9, r * 0.8)
+        rect.center = (x, y)
+        pygame.draw.ellipse(surf, (255, 230, 170), rect, max(2, int(r * 0.08)))
+
+
+class PlanetsScene(Scene):
+    """Merge game with physics: two equal planets that touch merge into the next one
+    (Moon -> Mercury -> ... -> Jupiter -> Sun). What's waiting at the top?"""
+    mode = "planets"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.x0, self.x1 = 110.0, 970.0
+        self.y0, self.y1 = 600.0, 1560.0
+        self.g = 1700.0
+        self.drop_iv = r.uniform(0.75, 0.9)
+        self.big_p = r.uniform(0.35, 0.5)
+        self.cap = 4
+        self.B = []  # [x, y, vx, vy, tier, age]
+        for k in range(4):  # a few planets already falling on frame 1
+            tier = r.choice([0, 0, 1, 2])
+            self.B.append([r.uniform(250, 830), r.uniform(700, 1300), r.uniform(-100, 100), 300.0, tier, 1.0])
+        self.next_t = 0.35
+        self.hand_x = 540.0
+        self.next_tier = 0
+        self.target_x = 540.0
+        self.best = max(b[4] for b in self.B)
+        self.merges = 0
+        self.parts = []
+        self.rings = []  # merge shock rings [x, y, r, life, col]
+        self.choose_next()
+        self.pick_text(10)
+        self.question = self.trng.choice(["What's waiting at the top?", "Can they make the Sun?",
+                                          "What comes after Jupiter?"])
+
+    def progress(self):
+        return self.best / 9
+
+    def finished(self):
+        return self.best >= 9
+
+    def choose_next(self):
+        r = self.rng
+        cand = [b for b in self.B if b[4] <= self.cap]
+        if cand and r.random() < 0.9:
+            if r.random() < self.big_p:
+                b = max(cand, key=lambda b: (b[4], -b[1]))
+            else:
+                b = min(cand, key=lambda b: b[1] - PLANETS[b[4]][1])
+            self.next_tier = b[4]
+            self.target_x = b[0] + r.uniform(-10, 10)
+        else:
+            self.next_tier = r.choice([0, 0, 1, 1, 2])
+            self.target_x = r.uniform(self.x0 + 80, self.x1 - 80)
+        rr = PLANETS[self.next_tier][1]
+        self.target_x = min(max(self.target_x, self.x0 + rr), self.x1 - rr)
+
+    def step(self, dt):
+        r = self.rng
+        if self.done_at is None:
+            self.hand_x += (self.target_x - self.hand_x) * min(1, dt * 14)
+            if self.t >= self.next_t:
+                self.next_t = self.t + self.drop_iv
+                rr = PLANETS[self.next_tier][1]
+                self.B.append([self.hand_x, self.y0 + rr + 2, 0.0, 200.0, self.next_tier, 0.0])
+                self.choose_next()
+        B = self.B
+        for b in B:
+            b[3] += self.g * dt
+            b[2] *= 0.999
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            b[5] += dt
+        n = len(B)
+        merged = set()
+        new = []
+        for it in range(3):
+            for i in range(n):
+                bi = B[i]
+                ri = PLANETS[bi[4]][1]
+                for j in range(i + 1, n):
+                    bj = B[j]
+                    rj = PLANETS[bj[4]][1]
+                    dx, dy = bj[0] - bi[0], bj[1] - bi[1]
+                    rs = ri + rj
+                    same = bi[4] == bj[4]
+                    if not same and (abs(dx) > rs or abs(dy) > rs):
+                        continue
+                    d2 = dx * dx + dy * dy
+                    d = math.sqrt(d2) + 1e-6
+                    if same and it == 0 and i not in merged and j not in merged:
+                        f = (1500 if d < rs * 2 else 700) * dt  # equal planets pull together
+                        bi[2] += dx / d * f
+                        bi[3] += dy / d * f
+                        bj[2] -= dx / d * f
+                        bj[3] -= dy / d * f
+                    if d < rs:
+                        if same and bi[4] < 9 and i not in merged and j not in merged and bi[5] > 0.05 and bj[5] > 0.05:
+                            merged.add(i)
+                            merged.add(j)
+                            new.append(((bi[0] + bj[0]) / 2, (bi[1] + bj[1]) / 2, (bi[2] + bj[2]) / 2,
+                                        (bi[3] + bj[3]) / 2, bi[4] + 1))
+                            continue
+                        nx, ny = dx / d, dy / d
+                        mi, mj = ri * ri, rj * rj
+                        ov = rs - d
+                        bi[0] -= nx * ov * mj / (mi + mj)
+                        bi[1] -= ny * ov * mj / (mi + mj)
+                        bj[0] += nx * ov * mi / (mi + mj)
+                        bj[1] += ny * ov * mi / (mi + mj)
+                        rv = (bj[2] - bi[2]) * nx + (bj[3] - bi[3]) * ny
+                        if rv < 0:
+                            imp = -1.25 * rv / (1 / mi + 1 / mj)
+                            bi[2] -= imp / mi * nx
+                            bi[3] -= imp / mi * ny
+                            bj[2] += imp / mj * nx
+                            bj[3] += imp / mj * ny
+            for b in B:
+                rr = PLANETS[b[4]][1]
+                if b[0] < self.x0 + rr:
+                    b[0] = self.x0 + rr
+                    b[2] = abs(b[2]) * 0.3
+                if b[0] > self.x1 - rr:
+                    b[0] = self.x1 - rr
+                    b[2] = -abs(b[2]) * 0.3
+                if b[1] > self.y1 - rr:
+                    b[1] = self.y1 - rr
+                    b[3] = -abs(b[3]) * 0.2
+                    b[2] *= 0.98
+                if b[1] < self.y0 + rr - 60:
+                    b[1] = self.y0 + rr - 60
+                    b[3] = abs(b[3])
+        if merged:
+            self.B = [b for k, b in enumerate(B) if k not in merged]
+            for x, y, vx, vy, tier in new:
+                self.B.append([x, y, vx, vy - 120, tier, 0.0])
+                self.merges += 1
+                self.counter = self.merges
+                self.pop = 1.0
+                col = PLANETS[tier][2]
+                self.rings.append([x, y, PLANETS[tier][1], 1.0, col])
+                self.parts += burst_parts(self.rng, x, y, col, 6 + tier)
+                if tier > self.best:
+                    self.best = tier
+                    self.flash = max(self.flash, 0.5)
+                    self.audio.add(self.t, "double", self.sfx.note(tier + 6), 0.7, pan_of(x))
+                if tier >= 6:
+                    self.audio.add(self.t, "shatter", self.sfx.note(tier - 4), 0.6, pan_of(x))
+                else:
+                    self.audio.add(self.t, "snap", self.sfx.note(tier * 2 + 1), 0.75, pan_of(x))
+        for b in self.B:
+            if b[5] < dt * 1.5 and b[4] <= 5 and b[1] < self.y0 + 200:
+                pass
+        self.parts = step_parts(self.parts, dt, 900, 1.1)
+        for g in self.rings:
+            g[2] += 260 * dt
+            g[3] -= dt * 2.2
+        self.rings = [g for g in self.rings if g[3] > 0]
+
+    def draw(self, surf, font):
+        pygame.draw.rect(surf, (55, 60, 80), (self.x0 - 4, self.y0 - 4, self.x1 - self.x0 + 8, self.y1 - self.y0 + 8),
+                         3, border_radius=8)
+        if self.done_at is None:
+            rr = PLANETS[self.next_tier][1]
+            pygame.draw.line(surf, (70, 74, 96), (self.hand_x, self.y0 + 2 * rr + 10), (self.hand_x, self.y1), 1)
+            draw_planet(surf, self.next_tier, self.hand_x, self.y0 + rr - 40 + 40, rr, self.t)
+        for b in sorted(self.B, key=lambda b: b[4]):
+            draw_planet(surf, b[4], b[0], b[1], PLANETS[b[4]][1], self.t)
+        for x, y, rr, life, col in self.rings:
+            pygame.draw.circle(surf, scale_col(col, life), (x, y), rr, 4)
+        draw_parts(surf, self.parts, 5)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        # evolution ladder
+        xs = np.linspace(110, 970, 10)
+        for k in range(10):
+            rr = 14 + k * 2.2
+            if k <= self.best:
+                draw_planet(surf, k, xs[k], 400, rr, self.t)
+            else:
+                draw_planet(surf, k, xs[k], 400, rr, dim=True)
+                text(surf, font, "?", int(rr * 1.4), (150, 155, 185), (xs[k], 400), shadow=False)
+            if k < 9:
+                pygame.draw.line(surf, (70, 74, 96), (xs[k] + rr + 4, 400), (xs[k + 1] - rr - 8, 400), 2)
+        name = PLANETS[self.best][0]
+        s = int(52 * (1 + 0.2 * self.pop))
+        text(surf, font, name, s, PLANETS[self.best][2], (cx, 490))
+
+
+# --------------------------------------------------------------------------- harp (strings B)
+class HarpScene(Scene):
+    """Vertical rainbow strings, low notes on the left, high on the right. The balls
+    start in the middle and snap their way out, so every string plays its own note."""
+    mode = "harp"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.x0, self.x1 = 130.0, 950.0
+        self.y0, self.y1 = 540.0, 1560.0
+        self.n = n or r.randint(230, 270)
+        self.xs = np.linspace(self.x0 + 6, self.x1 - 6, self.n)
+        mid = (self.x0 + self.x1) / 2
+        self.L = int(np.searchsorted(self.xs, mid - 40)) - 1
+        self.R = int(np.searchsorted(self.xs, mid + 40))
+        self.total = self.L + 1 + self.n - self.R
+        self.cols = [theme.grad(i / (self.n - 1)) for i in range(self.n)]
+        self.steps = r.choice([15, 17, 19])
+        self.g = r.uniform(1500, 1800)
+        self.br = 13
+        self.vx = r.uniform(430, 520)
+        self.add_every = r.randint(44, 52)
+        self.balls = np.array([[mid, 900.0, r.choice([-1, 1]) * self.vx, -300.0]])
+        self.bhue = np.array([r.random()])
+        self.trail = [self.balls[:, :2].copy()]
+        self.ropes = Ropes(self.x0, self.x1, self.y0, self.y1, self.g * 0.12)
+        self.snapped = 0
+        self.pick_text(self.total)
+
+    def left(self):
+        return self.total - self.snapped
+
+    def progress(self):
+        return self.snapped / self.total
+
+    def finished(self):
+        return self.snapped >= self.total
+
+    def note(self, i):
+        return self.sfx.note(int(i / (self.n - 1) * self.steps) - 2)
+
+    def snap(self, i, y, vx):
+        x = self.xs[i]
+        col = self.cols[i]
+        y = min(max(y, self.y0 + 30), self.y1 - 30)
+        self.ropes.add_seg((x, self.y0), (x, y), col, (vx * 0.5, 0))
+        self.ropes.add_seg((x, self.y1), (x, y), col, (vx * 0.5, 0))
+        self.audio.add(self.t, "snap", self.note(i), 0.8, pan_of(x))
+        self.snapped += 1
+        if self.snapped % self.add_every == 0 and len(self.balls) < 60:
+            b = self.balls[0].copy()
+            b[0] = (self.x0 + self.x1) / 2 if self.L >= 0 and self.R < self.n else b[0]
+            b[1] = self.rng.uniform(800, 1200)
+            b[2] = self.rng.choice([-1, 1]) * self.vx
+            b[3] = -self.rng.uniform(200, 600)
+            self.balls = np.vstack([self.balls, b])
+            self.bhue = np.append(self.bhue, self.rng.random())
+            self.trail = [np.vstack([tr, b[None, :2]]) for tr in self.trail]
+            self.counter = len(self.balls)
+            self.pop = 1.0
+
+    def step(self, dt):
+        B = self.balls
+        r = self.br
+        B[:, 3] += self.g * dt
+        B[:, 0] += B[:, 2] * dt
+        B[:, 1] += B[:, 3] * dt
+        m = B[:, 1] > self.y1 - r
+        if m.any():
+            for i in np.where(m)[0]:
+                B[i, 1] = self.y1 - r
+                h = self.rng.uniform(520, 900)
+                B[i, 3] = -math.sqrt(2 * self.g * h)
+        m = B[:, 1] < self.y0 + r
+        B[m, 1] = self.y0 + r
+        B[m, 3] = np.abs(B[m, 3])
+        lw = self.xs[self.L] if self.L >= 0 else self.x0
+        rw = self.xs[self.R] if self.R < self.n else self.x1
+        for i in range(len(B)):
+            if B[i, 2] < 0 and B[i, 0] - r <= lw:
+                if self.L >= 0:
+                    self.snap(self.L, B[i, 1], B[i, 2])
+                    self.L -= 1
+                B[i, 0] = lw + r
+                B[i, 2] = abs(B[i, 2])
+                lw = self.xs[self.L] if self.L >= 0 else self.x0
+            elif B[i, 2] > 0 and B[i, 0] + r >= rw:
+                if self.R < self.n:
+                    self.snap(self.R, B[i, 1], B[i, 2])
+                    self.R += 1
+                B[i, 0] = rw - r
+                B[i, 2] = -abs(B[i, 2])
+                rw = self.xs[self.R] if self.R < self.n else self.x1
+        self.balls = self.balls  # rows may have been added in snap()
+        self.ropes.step(dt)
+
+    def draw(self, surf, font):
+        for i in list(range(0, self.L + 1)) + list(range(self.R, self.n)):
+            x = self.xs[i]
+            front = i == self.L or i == self.R
+            pygame.draw.line(surf, self.cols[i] if front else scale_col(self.cols[i], 0.42),
+                             (x, self.y0), (x, self.y1), 3 if front else 1)
+        self.ropes.draw(surf, 3)
+        pygame.draw.rect(surf, (55, 60, 80), (self.x0 - 3, self.y0 - 3, self.x1 - self.x0 + 6, self.y1 - self.y0 + 6), 3,
+                         border_radius=6)
+        self.trail.append(self.balls[:, :2].copy())
+        self.trail = self.trail[-6:]
+        cols = [self.theme.ball(self.bhue[i], self.t) for i in range(len(self.balls))]
+        draw_balls(surf, self.balls, self.trail, cols, self.br, self.theme.ball_style)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(96 * (1 + 0.25 * self.pop))
+        text(surf, font, f"{len(self.balls)}", s, (255, 255, 255), (cx - 150, 375))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 150, 445), shadow=False)
+        text(surf, font, f"{self.left()}", 96, (255, 255, 255), (cx + 150, 375))
+        text(surf, font, "NOTES LEFT", 30, (170, 175, 200), (cx + 150, 445), shadow=False)
+
+
+# --------------------------------------------------------------------------- color battle
+RED, BLUE = (255, 55, 85), (40, 140, 255)
+
+
+class BattleScene(Scene):
+    """Red vs Blue inside a ring of tiles. A red ball turns every blue tile it hits red
+    (and bounces), and the other way round. Who owns the ring at the end?"""
+    mode = "battle"
+    show_bar = False
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.c = np.array([540.0, 1080.0])
+        self.R = 430.0
+        self.cell = 22.0
+        G = int(2 * self.R / self.cell) + 1
+        self.G = G
+        self.gx0 = self.c[0] - G * self.cell / 2
+        self.gy0 = self.c[1] - G * self.cell / 2
+        ii, jj = np.meshgrid(np.arange(G), np.arange(G), indexing="ij")
+        cxs = self.gx0 + (jj + 0.5) * self.cell
+        cys = self.gy0 + (ii + 0.5) * self.cell
+        inside = (cxs - self.c[0]) ** 2 + (cys - self.c[1]) ** 2 <= (self.R - self.cell * 0.5) ** 2
+        self.own = np.where(inside, np.where(cxs < self.c[0], 0, 1), -1)
+        self.flip = np.zeros((G, G))
+        self.total = int(inside.sum())
+        self.T = r.uniform(58.0, 63.0)
+        self.speed = r.uniform(820, 960)
+        nb = n or r.choice([2, 3])
+        self.br = 13
+        balls = []
+        for team in (0, 1):
+            for k in range(nb):
+                sgn = -1 if team == 0 else 1
+                x = self.c[0] + sgn * r.uniform(80, 300)
+                y = self.c[1] + r.uniform(-250, 250)
+                a = r.uniform(0, 6.28)
+                balls.append([x, y, math.cos(a) * self.speed, math.sin(a) * self.speed, team])
+        self.balls = balls
+        self.lead = None
+        self.lead_changes = 0
+        self.boost_iv = r.uniform(8.0, 10.0)
+        self.next_boost = self.boost_iv
+        self.boost_msg = None
+        self.pick_text(0)
+
+    def pct(self):
+        red = int((self.own == 0).sum())
+        return red / self.total
+
+    def progress(self):
+        return self.t / self.T
+
+    def finished(self):
+        p = self.pct()
+        return self.t >= self.T or p >= 0.995 or p <= 0.005
+
+    def cell_of(self, x, y):
+        j = int((x - self.gx0) // self.cell)
+        i = int((y - self.gy0) // self.cell)
+        if 0 <= i < self.G and 0 <= j < self.G:
+            return i, j
+        return None
+
+    def on_finish(self):
+        super().on_finish()
+        p = self.pct()
+        self.winner = 0 if p >= 0.5 else 1
+        self.win_msg = "RED WINS!" if self.winner == 0 else "BLUE WINS!"
+
+    def step(self, dt):
+        if self.done_at is not None:
+            return
+        r = self.br
+        if self.t >= self.next_boost and len(self.balls) < 16:
+            self.next_boost += self.boost_iv
+            team = self.rng.choice([0, 1])
+            src = [b for b in self.balls if b[4] == team][0]
+            a = self.rng.uniform(0, 6.28)
+            self.balls.append([src[0], src[1], math.cos(a) * self.speed, math.sin(a) * self.speed, team])
+            self.boost_msg = (team, self.t)
+            self.audio.add(self.t, "double", self.sfx.note(9 if team else 7), 0.6, pan_of(src[0]))
+        for b in self.balls:
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            team = b[4]
+            for axis in (0, 1):
+                v = b[2 + axis]
+                px = b[0] + (math.copysign(r, v) if axis == 0 else 0)
+                py = b[1] + (math.copysign(r, v) if axis == 1 else 0)
+                ij = self.cell_of(px, py)
+                if ij is None:
+                    continue
+                o = self.own[ij]
+                if o >= 0 and o != team:
+                    self.own[ij] = team
+                    self.flip[ij] = 1.0
+                    b[2 + axis] = -v
+                    step = int(ij[0] / self.G * 10)
+                    self.audio.add(self.t, "hit", self.sfx.note(step + (0 if team == 0 else 7)), 0.4,
+                                   pan_of(b[0]))
+            dx, dy = b[0] - self.c[0], b[1] - self.c[1]
+            d = math.hypot(dx, dy)
+            if d > self.R - r - 4:
+                nx, ny = dx / d, dy / d
+                vn = b[2] * nx + b[3] * ny
+                if vn > 0:
+                    b[2] -= 2 * vn * nx
+                    b[3] -= 2 * vn * ny
+                b[0] = self.c[0] + nx * (self.R - r - 4)
+                b[1] = self.c[1] + ny * (self.R - r - 4)
+            # tiny random turn so balls never lock into a loop
+            a = self.rng.uniform(-0.02, 0.02)
+            ca, sa = math.cos(a), math.sin(a)
+            b[2], b[3] = b[2] * ca - b[3] * sa, b[2] * sa + b[3] * ca
+            sp = math.hypot(b[2], b[3])
+            b[2] *= self.speed / sp
+            b[3] *= self.speed / sp
+            if abs(b[3]) < self.speed * 0.2:
+                b[3] = math.copysign(self.speed * 0.2, b[3] if b[3] else 1)
+            if abs(b[2]) < self.speed * 0.2:
+                b[2] = math.copysign(self.speed * 0.2, b[2] if b[2] else 1)
+        self.flip = np.maximum(0, self.flip - dt * 2.5)
+
+    def track_lead(self):
+        p = self.pct()
+        lead = 0 if p > 0.52 else (1 if p < 0.48 else self.lead)
+        if lead is not None and self.lead is not None and lead != self.lead:
+            self.lead_changes += 1
+        self.lead = lead
+
+    def run_frame(self):
+        super().run_frame()
+        self.track_lead()
+
+    def draw(self, surf, font):
+        G = self.G
+        own = self.own
+        for team, col in ((0, RED), (1, BLUE)):
+            ii, jj = np.nonzero(own == team)
+            for i, j in zip(ii.tolist(), jj.tolist()):
+                f = 0.42 + 0.58 * self.flip[i, j]
+                pygame.draw.rect(surf, scale_col(col, f),
+                                 (self.gx0 + j * self.cell + 1, self.gy0 + i * self.cell + 1, self.cell - 2, self.cell - 2),
+                                 border_radius=3)
+        pygame.draw.circle(surf, (230, 230, 245), self.c, self.R + 8, 5)
+        for b in self.balls:
+            col = RED if b[4] == 0 else BLUE
+            pygame.draw.circle(surf, (255, 255, 255), (b[0], b[1]), self.br + 3)
+            pygame.draw.circle(surf, col, (b[0], b[1]), self.br)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            col = RED if self.winner == 0 else BLUE
+            text(surf, font, self.win_msg, 96, col, (cx, 262))
+        p = self.pct()
+        bw, bh, y = 820, 34, 380
+        x0 = cx - bw // 2
+        pygame.draw.rect(surf, BLUE, (x0, y, bw, bh), border_radius=17)
+        pygame.draw.rect(surf, RED, (x0, y, max(bh, int(bw * p)), bh), border_radius=17)
+        pygame.draw.line(surf, (255, 255, 255), (x0 + bw * p, y - 8), (x0 + bw * p, y + bh + 8), 4)
+        pr = round(100 * p)
+        text(surf, font, f"RED {pr}%", 46, RED, (cx - 230, 460))
+        text(surf, font, f"{100 - pr}% BLUE", 46, BLUE, (cx + 230, 460))
+        if self.boost_msg and self.t - self.boost_msg[1] < 1.6 and self.done_at is None:
+            team = self.boost_msg[0]
+            a = int(255 * min(1, (1.6 - (self.t - self.boost_msg[1])) / 0.4))
+            text(surf, font, "+1 RED BALL" if team == 0 else "+1 BLUE BALL", 50, RED if team == 0 else BLUE,
+                 (cx, 1600), alpha=a)
+
+
+# --------------------------------------------------------------------------- heart fill (x2)
+class HeartScene(Scene):
+    """Every bounce = 2 balls. The balls pile up inside a heart until it is full."""
+    mode = "heart"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.S = 25.0
+        self.cx, self.cy = 540.0, 1000.0
+        ts = np.linspace(0, 2 * math.pi, 240, endpoint=False)
+        hx = 16 * np.sin(ts) ** 3
+        hy = 13 * np.cos(ts) - 5 * np.cos(2 * ts) - 2 * np.cos(3 * ts) - np.cos(4 * ts)
+        self.poly = np.stack([self.cx + self.S * hx, self.cy - self.S * hy - 40], 1)
+        self.segA = self.poly
+        self.segB = np.roll(self.poly, -1, 0)
+        self.br = 10
+        d = 2 * self.br
+        xs = np.arange(self.poly[:, 0].min() + self.br, self.poly[:, 0].max(), d)
+        self.colx = []
+        self.slots = []  # per column: list of y (bottom first)
+        for x in xs:
+            ys = np.arange(self.poly[:, 1].max(), self.poly[:, 1].min(), -2.0)
+            pts = np.stack([np.full(len(ys), x), ys], 1)
+            ins = in_poly(pts[:, 0], pts[:, 1], self.poly)
+            if not ins.any():
+                continue
+            yb = ys[ins].max()
+            yt = ys[ins].min()
+            col = []
+            y = yb - self.br
+            while y >= yt + self.br - 2:
+                if self.wall_dist(np.array([[x, y]]))[0] >= self.br - 1.5:
+                    col.append(y)
+                y -= d
+            if col:
+                self.colx.append(x)
+                self.slots.append(col)
+        self.colx = np.array(self.colx)
+        # coarse distance-to-wall grid so most steps skip the exact test
+        self.gs = 8.0
+        self.gx0, self.gy0 = self.poly[:, 0].min() - 16, self.poly[:, 1].min() - 16
+        gxs = np.arange(self.gx0, self.poly[:, 0].max() + 16, self.gs)
+        gys = np.arange(self.gy0, self.poly[:, 1].max() + 16, self.gs)
+        GX, GY = np.meshgrid(gxs, gys)
+        pts = np.stack([GX.ravel(), GY.ravel()], 1)
+        dd = np.concatenate([self.wall_dist(pts[i:i + 2000]) for i in range(0, len(pts), 2000)])
+        self.dgrid = dd.reshape(GX.shape)
+        self.fillc = np.zeros(len(self.colx), int)
+        self.total = sum(len(c) for c in self.slots)
+        self.settled = 0
+        self.g = r.uniform(1300, 1600)
+        self.cap = n or r.randint(11, 13)
+        self.max_b = 3
+        a = r.uniform(-2.4, -0.7)
+        self.free = [[self.cx + r.uniform(-60, 60), self.cy - 100, math.cos(a) * 700, math.sin(a) * 700, 0, r.random()]]
+        self.moving = []  # [x, y, tx, ty, life, col]
+        self.layer = None
+        self.new = []
+        self.made = 1
+        self.counter = 1
+        self.pick_text(0)
+
+    def wall_dist(self, P):
+        best = None
+        A, Bp = self.segA, self.segB
+        AB = Bp - A
+        AP = P[:, None, :] - A[None, :, :]
+        t = np.clip((AP * AB[None]).sum(2) / ((AB ** 2).sum(1)[None] + 1e-9), 0, 1)
+        Q = A[None] + t[..., None] * AB[None]
+        d = np.sqrt(((P[:, None, :] - Q) ** 2).sum(2))
+        return d.min(1)
+
+    def wall_normal(self, p):
+        A, Bp = self.segA, self.segB
+        AB = Bp - A
+        t = np.clip(((p - A) * AB).sum(1) / ((AB ** 2).sum(1) + 1e-9), 0, 1)
+        Q = A + t[:, None] * AB
+        d = np.sqrt(((p - Q) ** 2).sum(1))
+        k = d.argmin()
+        n = p - Q[k]
+        return d[k], n / (np.hypot(*n) + 1e-9), in_poly(np.array([p[0]]), np.array([p[1]]), self.poly)[0]
+
+    def progress(self):
+        return self.settled / self.total
+
+    def finished(self):
+        return self.settled >= self.total
+
+    def surface_y(self, x):
+        k = int(np.abs(self.colx - x).argmin())
+        c = self.slots[k]
+        if self.fillc[k] == 0:
+            return None, k
+        return c[self.fillc[k] - 1] - self.br, k
+
+    def settle(self, b):
+        k0 = int(np.abs(self.colx - b[0]).argmin())
+        best = None
+        lo, hi = max(0, k0 - 7), min(len(self.colx), k0 + 8)
+        open_k = [k for k in range(lo, hi) if self.fillc[k] < len(self.slots[k])]
+        if open_k:  # like a liquid: the lowest free spot nearby
+            best = max(open_k, key=lambda k: (self.slots[k][self.fillc[k]], -abs(k - k0)))
+        for dk in range(0, len(self.colx) if best is None else 0):
+            for k in (k0 - dk, k0 + dk):
+                if 0 <= k < len(self.colx) and self.fillc[k] < len(self.slots[k]):
+                    best = k
+                    break
+            if best is not None:
+                break
+        if best is None:
+            return
+        y = self.slots[best][self.fillc[best]]
+        self.fillc[best] += 1
+        col = self.theme.grad(1 - (y - self.poly[:, 1].min()) / (self.poly[:, 1].max() - self.poly[:, 1].min()))
+        self.moving.append([b[0], b[1], self.colx[best], y, 0.0, col])
+
+    def split(self, b):
+        if len(self.free) < self.cap and self.done_at is None:
+            nb = b.copy()
+            a = self.rng.uniform(0.35, 0.8) * self.rng.choice([-1, 1])
+            ca, sa = math.cos(a), math.sin(a)
+            nb[2], nb[3] = b[2] * ca - b[3] * sa, b[2] * sa + b[3] * ca
+            nb[4] = 0
+            nb[5] = (b[5] + 0.37) % 1
+            self.made += 1
+            self.counter = self.made
+            self.pop = 1.0
+            return nb
+        return None
+
+    def step(self, dt):
+        r = self.br
+        out = []
+        newb = []
+        for b in self.free:
+            b[3] += self.g * dt
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            bounced = False
+            on_pile = False
+            sy, k = self.surface_y(b[0])
+            if sy is not None and b[1] + r > sy and b[3] > 0:
+                b[1] = sy - r
+                b[3] = -abs(b[3]) * 0.72
+                bounced = True
+                on_pile = True
+            else:
+                gi = int((b[1] - self.gy0) / self.gs)
+                gj = int((b[0] - self.gx0) / self.gs)
+                near = True
+                if 0 <= gi < self.dgrid.shape[0] and 0 <= gj < self.dgrid.shape[1]:
+                    near = self.dgrid[gi, gj] < r + 2 * self.gs
+                d, n, inside = self.wall_normal(np.array([b[0], b[1]])) if near else (99, None, True)
+                if near and (not inside or d < r):
+                    nn = n if inside else -n  # n points from wall to ball when inside
+                    vn = b[2] * nn[0] + b[3] * nn[1]
+                    if vn < 0:
+                        b[2] -= 2 * vn * nn[0]
+                        b[3] -= 2 * vn * nn[1]
+                        bounced = True
+                        on_pile = nn[1] < -0.5
+                    if not inside:
+                        b[0] += nn[0] * (d + r)
+                        b[1] += nn[1] * (d + r)
+                    else:
+                        b[0] += nn[0] * (r - d)
+                        b[1] += nn[1] * (r - d)
+            if bounced:
+                b[4] += 1
+                sp = math.hypot(b[2], b[3])
+                if sp < 500:
+                    b[2] *= 500 / sp
+                    b[3] *= 500 / sp
+                if b[4] >= self.max_b and on_pile:
+                    self.settle(b)
+                    self.audio.add(self.t, "hit", self.sfx.note(int(self.settled / self.total * 14) + 2), 0.35,
+                                   pan_of(b[0]))
+                    continue
+                nb = self.split(b)
+                if nb is not None:
+                    newb.append(nb)
+                    self.audio.add(self.t, "double", self.sfx.note(9) * (1 + 0.002 * min(self.made, 200)), 0.35,
+                                   pan_of(b[0]))
+                else:
+                    self.audio.add(self.t, "bounce", self.sfx.note(6), 0.2, pan_of(b[0]))
+            out.append(b)
+        self.free = out + newb
+        if not self.free and self.done_at is None and self.settled + len(self.moving) < self.total:
+            a = self.rng.uniform(-2.4, -0.7)
+            self.free = [[self.cx, self.poly[:, 1].min() + 120, math.cos(a) * 700, math.sin(a) * 700, 0, self.rng.random()]]
+            self.made += 1
+        keep = []
+        for m in self.moving:
+            m[4] += dt / 0.15
+            if m[4] >= 1:
+                self.settled += 1
+                self.new.append(m)
+                continue
+            keep.append(m)
+        self.moving = keep
+
+    def on_finish(self):
+        super().on_finish()
+        self.free = []
+
+    def draw(self, surf, font):
+        if self.layer is None:
+            self.layer = pygame.Surface((W, H), pygame.SRCALPHA)
+        for m in self.new:
+            pygame.draw.circle(self.layer, m[5], (m[2], m[3]), self.br - 1)
+            pygame.draw.circle(self.layer, scale_col(m[5], 0.35), (m[2], m[3]), max(1, self.br - 6))
+        self.new = []
+        pulse = 0
+        if self.done_at is not None:
+            pulse = 0.5 + 0.5 * math.sin((self.t - self.done_at) * 6)
+        hc = self.theme.accent
+        pygame.draw.polygon(surf, hc, self.poly.tolist(), 6 + int(4 * pulse))
+        surf.blit(self.layer, (0, 0))
+        for m in self.moving:
+            u = m[4]
+            pygame.draw.circle(surf, m[5], (m[0] + (m[2] - m[0]) * u, m[1] + (m[3] - m[1]) * u), self.br - 1)
+        for b in self.free:
+            draw_ball(surf, (b[0], b[1]), self.br, self.theme.ball(b[5], self.t), self.theme.ball_style)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(90 * (1 + 0.2 * self.pop))
+        text(surf, font, f"{self.made}", s, (255, 255, 255), (cx - 170, 375))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 170, 445), shadow=False)
+        pct = 100 if self.done_at is not None else min(99, int(100 * self.settled / self.total))
+        text(surf, font, f"{pct}%", 90, (255, 255, 255), (cx + 170, 375))
+        text(surf, font, "FULL", 30, (170, 175, 200), (cx + 170, 445), shadow=False)
+
+
+# --------------------------------------------------------------------------- laser maze
+class LaserScene(Scene):
+    """100 balls bounce in an arena while laser beams switch on one by one and
+    rotate. Touch a beam = pop. How many survive when the lasers stop?"""
+    mode = "laser"
+    show_bar = False
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.c = np.array([540.0, 1080.0])
+        self.R = 440.0
+        self.N = n or 100
+        self.br = 11
+        self.T = r.uniform(58.0, 62.0)
+        nbeams = 5
+        iv = r.uniform(11.0, 12.5)
+        self.beams = []
+        for k in range(nbeams):
+            a = r.uniform(0, 6.28)
+            rr = r.uniform(0, 250) if k else 0.0
+            self.beams.append({
+                "start": 0.0 if k == 0 else k * iv,
+                "p": self.c + np.array([math.cos(a), math.sin(a)]) * rr,
+                "L": r.uniform(115, 150),
+                "a0": r.uniform(0, 6.28),
+                "w": r.choice([-1, 1]) * r.uniform(0.5, 0.9),
+                "col": theme.grad(k / max(1, nbeams - 1)),
+            })
+        balls = []
+        while len(balls) < self.N:
+            a = r.uniform(0, 6.28)
+            rr = math.sqrt(r.random()) * (self.R - 40)
+            x, y = self.c[0] + math.cos(a) * rr, self.c[1] + math.sin(a) * rr
+            p0, p1 = self.beam_pts(self.beams[0], 0.0)
+            if seg_dist(np.array([[x, y]]), p0, p1)[0] < 70:
+                continue
+            sp = r.uniform(150, 230)
+            b = r.uniform(0, 6.28)
+            balls.append([x, y, math.cos(b) * sp, math.sin(b) * sp, r.random()])
+        self.B = np.array(balls)
+        self.parts = []
+        self.popped = 0
+        self.counter = self.N
+        self.pick_text(self.N)
+
+    def beam_pts(self, bm, t):
+        a = bm["a0"] + bm["w"] * t
+        tg = np.array([math.cos(a), math.sin(a)])
+        return bm["p"] - tg * bm["L"], bm["p"] + tg * bm["L"]
+
+    def progress(self):
+        return self.t / self.T
+
+    def finished(self):
+        return self.t >= self.T or len(self.B) <= 1
+
+    def on_finish(self):
+        super().on_finish()
+        n = len(self.B)
+        self.win_msg = f"{n} SURVIVED!" if n != 1 else "1 SURVIVOR!"
+
+    def step(self, dt):
+        if self.done_at is not None:
+            self.parts = step_parts(self.parts, dt, 0, 1.2)
+            return
+        B = self.B
+        B[:, 0] += B[:, 2] * dt
+        B[:, 1] += B[:, 3] * dt
+        d = B[:, :2] - self.c
+        dist = np.sqrt((d ** 2).sum(1)) + 1e-9
+        m = dist > self.R - self.br
+        if m.any():
+            n = d[m] / dist[m][:, None]
+            v = B[m, 2:4]
+            vn = (v * n).sum(1)
+            v = v - 2 * np.maximum(vn, 0)[:, None] * n
+            B[m, 2:4] = v
+            B[m, :2] = self.c + n * (self.R - self.br)
+        kill = np.zeros(len(B), bool)
+        for bm in self.beams:
+            if self.t < bm["start"]:
+                continue
+            p0, p1 = self.beam_pts(bm, self.t)
+            kill |= seg_dist(B[:, :2], p0, p1) < self.br + 3
+        if kill.any():
+            for i in np.where(kill)[0]:
+                col = self.theme.ball(B[i, 4], self.t)
+                self.parts += burst_parts(self.rng, B[i, 0], B[i, 1], col, 10, (100, 380), 0)
+                self.popped += 1
+                self.audio.add(self.t, "snap", self.sfx.note(14 - min(14, len(B) // 8)), 0.6, pan_of(B[i, 0]))
+            self.B = B[~kill]
+            self.counter = len(self.B)
+            self.pop = 1.0
+        self.parts = step_parts(self.parts, dt, 0, 1.2)
+
+    def draw(self, surf, font):
+        pygame.draw.circle(surf, (200, 205, 225), self.c, self.R + 8, 4)
+        for bm in self.beams:
+            p0, p1 = self.beam_pts(bm, self.t)
+            if self.done_at is not None:
+                continue
+            if self.t < bm["start"] - 1.2:
+                continue
+            if self.t < bm["start"]:  # warning blink
+                if int(self.t * 8) % 2 == 0:
+                    pygame.draw.line(surf, scale_col(bm["col"], 0.35), p0, p1, 2)
+                continue
+            pygame.draw.line(surf, scale_col(bm["col"], 0.5), p0, p1, 14)
+            pygame.draw.line(surf, bm["col"], p0, p1, 6)
+            pygame.draw.line(surf, (255, 255, 255), p0, p1, 2)
+            for p in (p0, p1):
+                pygame.draw.circle(surf, bm["col"], p, 12)
+        for x, y, vx, vy, h in self.B:
+            draw_ball(surf, (x, y), self.br, self.theme.ball(h, self.t), self.theme.ball_style)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 90, self.theme.accent, (cx, 262))
+        s = int(110 * (1 + 0.2 * self.pop))
+        text(surf, font, f"{len(self.B)}", s, (255, 255, 255), (cx, 390))
+        text(surf, font, "STILL ALIVE", 30, (170, 175, 200), (cx, 470), shadow=False)
+
+
+# --------------------------------------------------------------------------- star cutting
+class StarScene(Scene):
+    """A ball cuts through a big neon star made of small pieces; the pieces fall away.
+    A new ball joins every few seconds. Last piece = star destroyed."""
+    mode = "star"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.x0, self.x1 = 130.0, 950.0
+        self.y0, self.y1 = 520.0, 1560.0
+        self.c = np.array([540.0, 1050.0])
+        Ro = 400.0
+        Ri = Ro * r.uniform(0.42, 0.47)
+        rot = -math.pi / 2
+        poly = []
+        for k in range(10):
+            a = rot + k * math.pi / 5
+            rr = Ro if k % 2 == 0 else Ri
+            poly.append((self.c[0] + math.cos(a) * rr, self.c[1] + math.sin(a) * rr))
+        self.poly = poly
+        cs = 12.0
+        self.cs = cs
+        gx = np.arange(self.c[0] - Ro, self.c[0] + Ro, cs) + cs / 2
+        gy = np.arange(self.c[1] - Ro, self.c[1] + Ro, cs) + cs / 2
+        X, Y = np.meshgrid(gx, gy)
+        X, Y = X.ravel(), Y.ravel()
+        ins = in_poly(X, Y, poly)
+        self.P = np.stack([X[ins], Y[ins]], 1)
+        self.alive = np.ones(len(self.P), bool)
+        self.total = len(self.P)
+        ang = np.arctan2(self.P[:, 1] - self.c[1], self.P[:, 0] - self.c[0])
+        rad = np.hypot(self.P[:, 1] - self.c[1], self.P[:, 0] - self.c[0]) / Ro
+        self.pc = [theme.grad(float(v)) for v in (0.5 + 0.5 * np.sin(ang * 2.5 + rad * 3))]
+        self.speed = r.uniform(470, 530)
+        self.br = 13
+        self.add_iv = n or r.uniform(12.0, 14.0)
+        self.next_add = self.add_iv
+        a = r.uniform(0.6, 1.2) * r.choice([1, -1]) + math.pi / 2
+        self.balls = [[r.uniform(250, 830), self.y0 + 40, math.cos(a) * self.speed, abs(math.sin(a)) * self.speed, r.random()]]
+        self.trails = [[]]
+        self.shards = []  # x y vx vy ang av life col
+        self.cut = 0
+        self.pick_text(self.total)
+
+    def progress(self):
+        return self.cut / self.total
+
+    def finished(self):
+        return self.cut >= self.total
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(4), 1.0, 0)
+
+    def step(self, dt):
+        r = self.br
+        if self.done_at is None and self.t >= self.next_add and len(self.balls) < 14:
+            self.next_add += self.add_iv
+            a = self.rng.uniform(0.5, 2.6)
+            self.balls.append([self.rng.uniform(200, 880), self.y0 + 30, math.cos(a) * self.speed,
+                               math.sin(a) * self.speed, self.rng.random()])
+            self.trails.append([])
+            self.counter = len(self.balls)
+            self.pop = 1.0
+            self.audio.add(self.t, "double", self.sfx.note(8), 0.5, 0)
+        left = self.total - self.cut
+        for k, b in enumerate(self.balls):
+            idx = np.where(self.alive)[0] if 0 < left < self.total * 0.15 else []
+            if len(idx) and self.done_at is None:
+                d2 = ((self.P[idx] - (b[0], b[1])) ** 2).sum(1)
+                tgt = self.P[idx[d2.argmin()]]
+                want = math.atan2(tgt[1] - b[1], tgt[0] - b[0])
+                cur = math.atan2(b[3], b[2])
+                da = (want - cur + math.pi) % (2 * math.pi) - math.pi
+                cur += max(-3.0 * dt, min(3.0 * dt, da))
+                b[2], b[3] = math.cos(cur) * self.speed, math.sin(cur) * self.speed
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            if b[0] < self.x0 + r:
+                b[0] = self.x0 + r
+                b[2] = abs(b[2])
+            if b[0] > self.x1 - r:
+                b[0] = self.x1 - r
+                b[2] = -abs(b[2])
+            if b[1] < self.y0 + r:
+                b[1] = self.y0 + r
+                b[3] = abs(b[3])
+            if b[1] > self.y1 - r:
+                b[1] = self.y1 - r
+                b[3] = -abs(b[3])
+            if abs(b[3]) < self.speed * 0.25:
+                b[3] = math.copysign(self.speed * 0.25, b[3] or 1)
+                b[2] = math.copysign(math.sqrt(self.speed ** 2 - b[3] ** 2), b[2] or 1)
+            if self.done_at is None:
+                near = np.where(self.alive & (np.abs(self.P[:, 0] - b[0]) < r + 8) & (np.abs(self.P[:, 1] - b[1]) < r + 8))[0]
+                if len(near):
+                    d2 = ((self.P[near] - (b[0], b[1])) ** 2).sum(1)
+                    hit = near[d2 < (r + 5) ** 2]
+                    if len(hit):
+                        self.alive[hit] = False
+                        self.cut += len(hit)
+                        for i in hit:
+                            s = self.rng.uniform(80, 260)
+                            a = math.atan2(b[3], b[2]) + self.rng.choice([1.57, -1.57]) + self.rng.uniform(-0.5, 0.5)
+                            self.shards.append([self.P[i, 0], self.P[i, 1], math.cos(a) * s, math.sin(a) * s - 80,
+                                                self.rng.uniform(0, 6), self.rng.uniform(-9, 9), 1.0, self.pc[i]])
+                        i = hit[0]
+                        step = int((self.P[i, 1] - (self.c[1] - 400)) / 800 * 14)
+                        self.audio.add(self.t, "hit", self.sfx.note(16 - step), 0.45, pan_of(b[0]))
+        if self.done_at is not None and self.cut >= self.total and not getattr(self, "boomed", False):
+            self.boomed = True
+        for s in self.shards:
+            s[3] += 1500 * dt
+            s[0] += s[2] * dt
+            s[1] += s[3] * dt
+            s[4] += s[5] * dt
+            s[6] -= dt * 0.8
+        self.shards = [s for s in self.shards if s[6] > 0 and s[1] < H + 20][-2500:]
+
+    def draw(self, surf, font):
+        pygame.draw.rect(surf, (55, 60, 80), (self.x0 - 3, self.y0 - 3, self.x1 - self.x0 + 6, self.y1 - self.y0 + 6), 3,
+                         border_radius=6)
+        h = self.cs / 2 - 1
+        for i in np.where(self.alive)[0]:
+            x, y = self.P[i]
+            pygame.draw.rect(surf, self.pc[i], (x - h, y - h, 2 * h, 2 * h), border_radius=2)
+        pygame.draw.polygon(surf, scale_col(self.theme.accent, 0.5), self.poly, 2)
+        for x, y, vx, vy, a, av, life, col in self.shards:
+            d = 7
+            ca, sa = math.cos(a) * d, math.sin(a) * d
+            pts = [(x + ca, y + sa), (x - sa, y + ca), (x - ca, y - sa), (x + sa, y - ca)]
+            pygame.draw.polygon(surf, scale_col(col, min(1, life)), pts)
+        for k, b in enumerate(self.balls):
+            tr = self.trails[k]
+            tr.append((b[0], b[1]))
+            del tr[:-8]
+            col = self.theme.ball(b[4], self.t)
+            if len(tr) > 1:
+                pygame.draw.lines(surf, scale_col(col, 0.6), False, tr, 6)
+            draw_ball(surf, (b[0], b[1]), self.br, col, self.theme.ball_style)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(90 * (1 + 0.15 * self.pop))
+        text(surf, font, f"{self.cut}", 90, (255, 255, 255), (cx - 170, 375))
+        text(surf, font, "PIECES CUT", 30, (170, 175, 200), (cx - 170, 445), shadow=False)
+        text(surf, font, f"{len(self.balls)}", s, (255, 255, 255), (cx + 170, 375))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx + 170, 445), shadow=False)
+
+
 # --------------------------------------------------------------------------- driver
-def make_scene(mode, seed, palette=None, instrument=None, scale=None):
+NEW_SCENES = {"gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
+              "battle": "BattleScene", "heart": "HeartScene", "laser": "LaserScene", "star": "StarScene"}
+
+
+def make_scene(mode, seed, palette=None, instrument=None, scale=None, n=None):
     theme = Theme(seed, palette)
     sfx = SoundStyle(seed, instrument, scale)
+    if mode in NEW_SCENES:
+        return globals()[NEW_SCENES[mode]](seed, theme, sfx, n=n)
     if mode == "strings":
-        return StringsScene(seed, theme, sfx)
+        return StringsScene(seed, theme, sfx, nstr=n)
     if mode == "climb":
         return StringsScene(seed, theme, sfx, climb=True)
     if mode == "rings":
@@ -1315,24 +2876,35 @@ def make_scene(mode, seed, palette=None, instrument=None, scale=None):
     raise SystemExit("unknown mode " + mode)
 
 
-def dry_run(mode, seed):
-    """simulate without drawing; returns finish time or None"""
-    sc = make_scene(mode, seed)
+def dry_run(mode, seed, n=None, palette=None, scene=False):
+    """simulate without drawing; returns finish time or None (and the scene if asked)"""
+    sc = make_scene(mode, seed, palette, n=n)
     if isinstance(sc, WaveScene):
-        return sc.T
+        return (sc.T, sc) if scene else sc.T
     while sc.done_at is None and sc.t < DURATION_CAP:
         sc.run_frame()
-    return sc.done_at
+    return (sc.done_at, sc) if scene else sc.done_at
 
 
-def pick_seed(mode, lo=FINISH_LO, hi=FINISH_HI, tries=80, verbose=True):
+def good_ending(mode, sc):
+    """extra checks so the ending is worth waiting for"""
+    if mode == "battle":  # a clear winner, and the lead changed at least once
+        return abs(sc.pct() - 0.5) >= 0.05
+    if mode == "laser":  # a handful survive
+        return 2 <= len(sc.B) <= 12
+    return True
+
+
+def pick_seed(mode, lo=FINISH_LO, hi=FINISH_HI, tries=80, verbose=True, n=None, palette=None):
     rnd = random.Random()
     for k in range(tries):
         s = rnd.randint(1, 10 ** 6)
-        t = dry_run(mode, s)
+        t, sc = dry_run(mode, s, n, palette, scene=True)
+        ok = t is not None and lo <= t <= hi and good_ending(mode, sc)
         if verbose:
-            print(f"  try {k + 1}: seed {s} -> " + (f"{t:.1f}s" if t else "no finish"), flush=True)
-        if t is not None and lo <= t <= hi:
+            print(f"  try {k + 1}: seed {s} -> " + (f"{t:.1f}s" if t else "no finish") + ("" if ok else " (skip)"),
+                  flush=True)
+        if ok:
             return s, t
     raise SystemExit("no good seed found")
 
@@ -1419,6 +2991,9 @@ def main():
     ap.add_argument("--scale", choices=list(SCALES), help="force a musical scale")
     ap.add_argument("--meta", help="write a JSON file with the video's details (default: next to --out)")
     ap.add_argument("--preset", default="medium", help="x264 preset (ultrafast for quick tests)")
+    ap.add_argument("--n", type=int, help="main count: strings, balls, ring size... (mode specific)")
+    ap.add_argument("--question", help="force the on-screen question")
+    ap.add_argument("--hint", help="force the rule hint")
     ap.add_argument("--list", action="store_true", help="list modes, palettes, instruments, scales")
     a = ap.parse_args()
     if a.list:
@@ -1433,9 +3008,13 @@ def main():
     seed = a.seed
     if seed is None:
         print(f"mode {mode}: searching for a seed that finishes in {FINISH_LO:.0f}-{FINISH_HI:.0f}s")
-        seed, t = pick_seed(mode)
+        seed, t = pick_seed(mode, n=a.n, palette=a.palette)
         print(f"picked seed {seed}: finishes at {t:.1f}s")
-    sc = make_scene(mode, seed, a.palette, a.instrument, a.scale)
+    sc = make_scene(mode, seed, a.palette, a.instrument, a.scale, n=a.n)
+    if a.question:
+        sc.question = a.question
+    if a.hint:
+        sc.hint = a.hint
     dur = render(sc, a.out, a.watermark or None, a.preset)
     meta = {
         "mode": mode, "seed": seed, "duration": round(dur, 2),
@@ -1443,7 +3022,10 @@ def main():
         "palette": sc.theme.name, "background": sc.theme.bg, "ball_style": sc.theme.ball_style,
         "sound": sc.sfx.describe(), "hook": sc.hook, "question": sc.question, "hint": sc.hint,
         "win": sc.win_msg,
-        "remake": f"python3 code/satisfy.py --mode {mode} --seed {seed} --out {os.path.basename(a.out)}",
+        "remake": f"python3 code/satisfy.py --mode {mode} --seed {seed}" + (f" --n {a.n}" if a.n else "")
+                  + (f" --palette {a.palette}" if a.palette else "")
+                  + (f' --question "{a.question}"' if a.question else "")
+                  + (f' --hint "{a.hint}"' if a.hint else "") + f" --out {os.path.basename(a.out)}",
     }
     meta_path = a.meta or os.path.splitext(a.out)[0] + ".json"
     with open(meta_path, "w") as f:

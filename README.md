@@ -12,6 +12,7 @@ All of these are in the Metricool brand **"Chill Pill"**.
 - `code/satisfy.py`: the video generator (Python + numpy + pygame + ffmpeg)
 - `code/make_logo.py`: the script that makes the round logo
 - `samples/`: the first 3 sample videos
+- `week1/`, `week2/`: the scheduled videos of each week (`week2/*-cover.jpg` are the cover images)
 - `brand/logo.png`: the final profile picture (round "chill face")
 - `brand/youtube-banner.png`: the YouTube channel banner
 
@@ -24,6 +25,14 @@ All of these are in the Metricool brand **"Chill Pill"**.
 | `grow` | A ball grows on every bounce inside a circle and paints a trail until it fills the circle. |
 | `bricks` (new) | Balls smash a wall of neon bricks. A moving x2 zone on the floor doubles balls. |
 | `wave` (new) | Pendulum wave: rows of balls swing at slightly different speeds, make patterns, and line up again at the end. |
+| `gears` (week 2) | Balls drop on two spinning gears. A ball that falls into the gap where the teeth meet comes out as 2 balls (x2) into a ring; the rest are flung off (missed). The ring bursts when full. |
+| `galton` (week 2) | Galton board: 1000 balls fall through 12 rows of pins (50/50 at each pin) and pile up into a bell curve. |
+| `planets` (week 2) | Merge game with physics: two equal planets that touch merge into the next one, Moon to Sun. |
+| `harp` (week 2) | Vertical rainbow strings, low notes left and high notes right; the balls snap their way out from the middle so every string plays its own note. |
+| `battle` (week 2) | Red vs Blue in a ring of tiles: each ball flips the other team's tiles it hits. A random team gets +1 ball every ~9 s. |
+| `heart` (week 2) | Every bounce = 2 balls; the balls pile up inside a heart until it is full. |
+| `laser` (week 2) | 100 balls bounce in a circle while rotating laser bars switch on one by one. Touch a laser = pop. How many survive? |
+| `star` (week 2) | Balls cut through a neon star made of small pieces; a new ball joins every ~13 s. |
 
 ## What changes on every video (from the seed)
 So that no two videos look the same (helps against YouTube "repetitive content"):
@@ -44,6 +53,8 @@ python3 code/satisfy.py --mode rings --seed 659708 --out rings.mp4
 # force a look or sound
 python3 code/satisfy.py --mode wave --palette ocean --instrument bell --scale in-sen --out w.mp4
 python3 code/satisfy.py --list   # all modes, palettes, instruments, scales
+# set the main count and the on-screen question (used for week 2)
+python3 code/satisfy.py --mode strings --n 600 --question "1 ball vs 600 strings" --out s.mp4
 ```
 Every render also writes a `.json` file next to the video with the mode, seed, palette, sound, hook and question (useful for the title and caption). The watermark defaults to "Chill Pill" (`--watermark ""` turns it off). A render takes about 4 minutes on a 4-core machine.
 

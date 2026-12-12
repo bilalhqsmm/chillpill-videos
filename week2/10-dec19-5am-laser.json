@@ -1,0 +1,19 @@
+{
+  "mode": "laser",
+  "seed": 946642,
+  "duration": 65.17,
+  "finish": 61.17,
+  "palette": "toxic",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "solid",
+  "sound": "bell / E minor-penta + pad",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "How many survive the lasers?",
+  "hint": "A new laser every few seconds",
+  "win": "10 SURVIVED!",
+  "remake": "python3 code/satisfy.py --mode laser --seed 946642 --n 100 --palette toxic --question \"How many survive the lasers?\" --out 10-dec19-5am-laser.mp4"
+}

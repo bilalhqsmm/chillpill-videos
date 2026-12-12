@@ -1,0 +1,19 @@
+{
+  "mode": "battle",
+  "seed": 654286,
+  "duration": 65.33,
+  "finish": 61.33,
+  "palette": "gold",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "solid",
+  "sound": "pluck / D dorian",
+  "hook": "THE ENDING THOUGH...",
+  "question": "Red vs Blue: who takes the ring?",
+  "hint": "Hit a tile = it changes colour",
+  "win": "RED WINS!",
+  "remake": "python3 code/satisfy.py --mode battle --seed 654286 --palette gold --question \"Red vs Blue: who takes the ring?\" --out 09-dec18-b-battle.mp4"
+}

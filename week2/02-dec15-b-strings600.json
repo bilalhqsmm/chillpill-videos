@@ -1,0 +1,19 @@
+{
+  "mode": "strings",
+  "seed": 601698,
+  "duration": 70.83,
+  "finish": 66.83,
+  "palette": "aurora",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "ring",
+  "sound": "marimba / G dorian + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "1 ball vs 600 strings",
+  "hint": "Touch the x2 zone = DOUBLE",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode strings --seed 601698 --n 600 --palette aurora --question \"1 ball vs 600 strings\" --out 02-dec15-b-strings600.mp4"
+}

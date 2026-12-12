@@ -1,0 +1,19 @@
+{
+  "mode": "planets",
+  "seed": 748710,
+  "duration": 71.7,
+  "finish": 67.7,
+  "palette": "grape",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "marimba / Bb major-penta + pad",
+  "hook": "RELAX AND WATCH",
+  "question": "What's waiting at the top?",
+  "hint": "Merge to grow",
+  "win": "THE SUN!",
+  "remake": "python3 code/satisfy.py --mode planets --seed 748710 --palette grape --question \"What's waiting at the top?\" --out 06-dec17-5am-planets.mp4"
+}

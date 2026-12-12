@@ -1,0 +1,19 @@
+{
+  "mode": "wave",
+  "seed": 455079,
+  "duration": 67.0,
+  "finish": 63.0,
+  "palette": "mint",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "solid",
+  "sound": "bell / G dorian + pad",
+  "hook": "SO SATISFYING",
+  "question": "Wait till they all line up",
+  "hint": "Listen to the patterns",
+  "win": "PERFECT SYNC!",
+  "remake": "python3 code/satisfy.py --mode wave --seed 455079 --palette mint --question \"Wait till they all line up\" --out 14-dec21-5am-wave.mp4"
+}

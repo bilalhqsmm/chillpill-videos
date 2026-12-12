@@ -1,0 +1,19 @@
+{
+  "mode": "gears",
+  "seed": 744850,
+  "duration": 68.07,
+  "finish": 64.07,
+  "palette": "toxic",
+  "background": [
+    2,
+    6,
+    13
+  ],
+  "ball_style": "ring",
+  "sound": "glass / G egyptian + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "2x or miss? Will it burst?",
+  "hint": "Missed = gone",
+  "win": "BOOM!",
+  "remake": "python3 code/satisfy.py --mode gears --seed 744850 --palette toxic --question \"2x or miss? Will it burst?\" --out 01-dec15-5am-gears.mp4"
+}

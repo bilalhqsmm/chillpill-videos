@@ -1,0 +1,19 @@
+{
+  "mode": "climb",
+  "seed": 675034,
+  "duration": 62.7,
+  "finish": 58.7,
+  "palette": "gold",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "solid",
+  "sound": "bell / A in-sen + pad",
+  "hook": "WAIT FOR IT...",
+  "question": "Can 1 ball reach the top?",
+  "hint": "Each bounce gains height",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode climb --seed 675034 --palette gold --question \"Can 1 ball reach the top?\" --out 15-dec21-b-tiktok-climb.mp4"
+}

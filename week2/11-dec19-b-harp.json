@@ -1,0 +1,19 @@
+{
+  "mode": "harp",
+  "seed": 736382,
+  "duration": 68.97,
+  "finish": 64.97,
+  "palette": "rainbow",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "core",
+  "sound": "bell / Bb dorian + pad",
+  "hook": "WATCH TILL THE END",
+  "question": "Every string plays a note",
+  "hint": "Sound on",
+  "win": "ALL NOTES PLAYED!",
+  "remake": "python3 code/satisfy.py --mode harp --seed 736382 --palette rainbow --question \"Every string plays a note\" --hint \"Sound on\" --out 11-dec19-b-harp.mp4"
+}

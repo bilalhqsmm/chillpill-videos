@@ -1,0 +1,19 @@
+{
+  "mode": "grow",
+  "seed": 286784,
+  "duration": 70.13,
+  "finish": 66.13,
+  "palette": "rainbow",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "ring",
+  "sound": "glass / C in-sen + pad",
+  "hook": "WAIT FOR THE END",
+  "question": "What happens when it's full?",
+  "hint": "Every bounce = it grows",
+  "win": "100%!",
+  "remake": "python3 code/satisfy.py --mode grow --seed 286784 --palette rainbow --question \"What happens when it's full?\" --out 05-dec16-b-yt-grow.mp4"
+}
