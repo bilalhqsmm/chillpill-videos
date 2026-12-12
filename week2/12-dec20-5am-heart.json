@@ -1,0 +1,19 @@
+{
+  "mode": "heart",
+  "seed": 76611,
+  "duration": 66.03,
+  "finish": 62.03,
+  "palette": "sakura",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "solid",
+  "sound": "bell / A in-sen",
+  "hook": "PURE SATISFACTION",
+  "question": "Every bounce = 2 balls. Fill it?",
+  "hint": "1 bounce = 2 balls",
+  "win": "100% LOVE!",
+  "remake": "python3 code/satisfy.py --mode heart --seed 76611 --palette sakura --question \"Every bounce = 2 balls. Fill it?\" --out 12-dec20-5am-heart.mp4"
+}
