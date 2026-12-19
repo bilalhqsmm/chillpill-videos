@@ -38,6 +38,7 @@ import pygame.freetype as ft
 W, H, FPS = 1080, 1920, 30
 SR = 44100
 SUB = 4  # physics substeps per frame
+CRF = 19
 
 # ---- length rules (TikTok Creator Rewards needs > 60 s) ----
 MIN_TOTAL = 61.5          # hard floor for every video, including the outro
@@ -51,7 +52,7 @@ BAR_Y = 1622
 WM_Y = 1665
 
 MODES = ["strings", "climb", "rings", "grow", "bricks", "wave",
-         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star"]
+         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "..", "brand", "logo.png")
@@ -112,6 +113,8 @@ QUESTIONS = {
     "battle":  ["Red vs Blue: who takes the ring?", "Who owns the ring at the end?", "Red or Blue?"],
     "heart":   ["Can they fill the heart?", "Every bounce = 2 balls. Fill it?", "How fast will the heart fill?"],
     "laser":   ["How many survive the lasers?", "{n} balls vs lasers", "Guess how many survive"],
+    "scissor": ["Will it reach {n}?", "Can 1 ball become {n}?", "Caught = 2x. Can it hit {n}?"],
+    "bands":   ["How big will it get?", "Every snap = bigger ball", "Can it break all {n} bands?"],
     "star":    ["1 ball vs a neon star", "Can they cut the whole star?", "How many pieces?"],
 }
 HINTS = {
@@ -128,6 +131,8 @@ HINTS = {
     "battle":  ["Hit a tile = it changes colour", "Red ball paints red", "Every hit flips a tile"],
     "heart":   ["Every bounce = 2 balls", "1 bounce = 2 balls", "Bounce = double"],
     "laser":   ["Touch a laser = pop", "A new laser every few seconds", "Avoid the beams"],
+    "scissor": ["Caught between the rods = 2X", "Squeezed = 2 balls", "Out of the gap = gone"],
+    "bands":   ["Every snap = BIGGER ball", "Thick bands need more hits", "Snap = it grows"],
     "star":    ["Every few seconds +1 ball", "The ball cuts the star", "Cut every piece"],
 }
 WINS = {
@@ -144,6 +149,8 @@ WINS = {
     "battle":  ["RED WINS!", "BLUE WINS!"],
     "heart":   ["HEART FULL!", "FILLED!", "100% LOVE!"],
     "laser":   ["SURVIVED!"],
+    "scissor": ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
+    "bands":   ["IT GOT HUGE!", "ALL BANDS SNAPPED!", "MAX SIZE!"],
     "star":    ["STAR DESTROYED!", "ALL PIECES CUT!", "NOTHING LEFT!"],
 }
 FOLLOWS = ["Follow for your daily chill pill", "Follow for more satisfying videos",
@@ -2852,7 +2859,408 @@ class StarScene(Scene):
 
 
 # --------------------------------------------------------------------------- driver
-NEW_SCENES = {"gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
+# --------------------------------------------------------------------------- scissor (circle doubler)
+class ScissorScene(Scene):
+    """Balls bounce inside a circle while two rods spin through it in opposite
+    directions like scissors. A ball squeezed between both rods is caught and comes
+    out as 2 balls (x2). A slowly turning gap in the circle lets balls escape (lost).
+    Goal: reach the target count (1000)."""
+    mode = "scissor"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.c = np.array([540.0, 1075.0])
+        self.R = 420.0
+        self.hub = 34.0
+        self.br = 11
+        self.g = r.uniform(650, 850)
+        self.target = n or 1000
+        self.w = [r.uniform(0.6, 0.75), -r.uniform(0.38, 0.5)]
+        self.a0 = [r.random() * math.pi, r.random() * math.pi]
+        self.gap_w = r.uniform(0.30, 0.36)        # radians
+        self.gap_sp = r.choice([-1, 1]) * r.uniform(0.22, 0.32)
+        self.gap_ph = r.random() * 6.28
+        ang = r.uniform(0, 6.28)
+        self.X = np.array([[self.c[0] + math.cos(ang) * 200, self.c[1] - 250]])
+        self.V = np.array([[r.choice([-1, 1]) * r.uniform(250, 400), 200.0]])
+        self.cool = np.zeros(1)
+        self.hue = np.array([r.random()])
+        self.side = np.ones((1, 2))
+        self.lost = []   # falling grey balls [x, y, vx, vy]
+        self.nlost = 0
+        self.best = 1
+        self.parts = []
+        self.frags = []
+        self.trail = [self.X.copy()]
+        self.counter = 1
+        self.pick_text(self.target)
+
+    def angle(self, k):
+        return self.a0[k] + self.w[k] * self.t
+
+    def gap_ang(self):
+        return self.gap_ph + self.gap_sp * self.t
+
+    def progress(self):
+        return math.log2(max(1, len(self.X))) / math.log2(self.target)
+
+    def finished(self):
+        return len(self.X) >= self.target
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(2), 1.1, 0)
+        c, R = self.c, self.R
+        for k in range(48):
+            a = k / 48 * 6.28
+            sp = self.rng.uniform(300, 700)
+            self.frags.append([c[0] + math.cos(a) * R, c[1] + math.sin(a) * R,
+                               math.cos(a) * sp, math.sin(a) * sp - 300, a, self.rng.uniform(-6, 6), 1.0])
+        d = self.X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-6
+        sp = np.array([self.rng.uniform(500, 1100) for _ in range(len(self.X))])
+        self.V = d / dist[:, None] * sp[:, None] + np.array([0, -350.0])
+        self.cool[:] = 99
+
+    def step(self, dt):
+        X, V, r, c = self.X, self.V, self.br, self.c
+        V[:, 1] += self.g * dt
+        X += V * dt
+        self.cool -= dt
+        if self.done_at is not None:   # free fall after the burst
+            self.parts = step_parts(self.parts, dt, 1300, 0.7)
+            self.step_frags(dt)
+            return
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        # hub
+        m = dist < self.hub + r
+        if m.any():
+            nrm = d[m] / dist[m, None]
+            X[m] = c + nrm * (self.hub + r)
+            vn = (V[m] * nrm).sum(1)
+            V[m] -= (2 * np.minimum(vn, 0))[:, None] * nrm
+        # rods
+        contact = np.zeros((len(X), 2), bool)
+        for k in (0, 1):
+            a = self.angle(k)
+            u = np.array([math.cos(a), math.sin(a)])
+            nv = np.array([-u[1], u[0]])
+            d = X - c
+            dn = d @ nv
+            al = d @ u
+            ghost = self.cool > 0
+            self.side[ghost, k] = np.where(dn[ghost] >= 0, 1.0, -1.0)
+            s = self.side[:, k]
+            hitm = (~ghost) & ((np.abs(dn) < r) | (np.sign(dn) != s))
+            if hitm.any():
+                idx = np.where(hitm)[0]
+                X[idx] += ((s[idx] * r - dn[idx]))[:, None] * nv
+                vrod = self.w[k] * al[idx]
+                vn = V[idx] @ nv - vrod
+                bad = vn * s[idx] < 0
+                j = idx[bad]
+                V[j] -= ((1.9 * (vn[bad])))[:, None] * nv
+                contact[idx, k] = True
+        # caught between both rods (squeezed) -> x2
+        caught = np.where(contact[:, 0] & contact[:, 1] & (self.cool <= 0))[0]
+        # walls + gap
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        out = dist > self.R - r
+        if out.any():
+            ang = np.arctan2(d[:, 1], d[:, 0])
+            diff = (ang - self.gap_ang() + math.pi) % (2 * math.pi) - math.pi
+            ingap = out & (np.abs(diff) < self.gap_w / 2) & (dist > self.R - r)
+            esc = np.where(ingap & (dist > self.R + r))[0]
+            wall = np.where(out & ~ingap)[0]
+            if len(wall):
+                nrm = d[wall] / dist[wall, None]
+                X[wall] = c + nrm * (self.R - r)
+                vn = (V[wall] * nrm).sum(1)
+                V[wall] -= (2 * np.maximum(vn, 0))[:, None] * nrm
+                # keep them lively
+                sp = np.hypot(V[wall, 0], V[wall, 1])
+                low = sp < 520
+                if low.any():
+                    V[wall[low]] *= (520 / (sp[low] + 1e-6))[:, None]
+                for i in wall[:3]:
+                    if abs(vn[0]) > 200:
+                        self.audio.add(self.t, "bounce", self.sfx.note(4), 0.18, pan_of(X[i, 0]))
+            if len(esc):
+                for i in esc:
+                    self.lost.append([X[i, 0], X[i, 1], V[i, 0], V[i, 1]])
+                self.audio.add(self.t, "bounce", self.sfx.note(0), 0.35, pan_of(X[esc[0], 0]))
+                self.nlost += len(esc)
+                self.remove(esc)
+                caught = np.array([i - np.sum(esc < i) for i in caught if i not in set(esc.tolist())], int)
+        if len(caught) and len(self.X) < self.target:
+            caught = caught[: self.target - len(self.X)]
+            self.split(caught)
+        for b in self.lost:
+            b[3] += 1500 * dt
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+        self.lost = [b for b in self.lost if b[1] < H + 30 and -30 < b[0] < W + 30][-300:]
+        self.parts = step_parts(self.parts, dt, 1300, 0.9)
+        self.counter = len(self.X)
+        self.best = max(self.best, self.counter)
+
+    def step_frags(self, dt):
+        for f in self.frags:
+            f[3] += 1300 * dt
+            f[0] += f[2] * dt
+            f[1] += f[3] * dt
+            f[4] += f[5] * dt
+            f[6] -= dt * 0.6
+        self.frags = [f for f in self.frags if f[6] > 0]
+
+    def remove(self, idx):
+        keep = np.ones(len(self.X), bool)
+        keep[idx] = False
+        self.X, self.V, self.cool = self.X[keep], self.V[keep], self.cool[keep]
+        self.hue, self.side = self.hue[keep], self.side[keep]
+        self.trail = [tr[keep] if len(tr) == len(keep) else tr for tr in self.trail]
+
+    def split(self, idx):
+        c = self.c
+        d = self.X[idx] - c
+        dist = np.hypot(d[:, 0], d[:, 1])[:, None] + 1e-6
+        radial = d / dist
+        tang = np.stack([-radial[:, 1], radial[:, 0]], 1)
+        sp = 380 + 260 * np.array([self.rng.random() for _ in idx])[:, None]
+        v1 = (radial * 0.9 + tang * 0.45) * sp
+        v2 = (radial * 0.9 - tang * 0.45) * sp
+        self.V[idx] = v1
+        self.cool[idx] = 0.45
+        newX = self.X[idx].copy()
+        self.X = np.vstack([self.X, newX])
+        self.V = np.vstack([self.V, v2])
+        self.cool = np.concatenate([self.cool, np.full(len(idx), 0.45)])
+        self.hue = np.concatenate([self.hue, (self.hue[idx] + 0.37) % 1])
+        self.side = np.vstack([self.side, self.side[idx]])
+        self.trail = [np.vstack([tr, tr[idx]]) if len(tr) + len(idx) == len(self.X) else tr for tr in self.trail]
+        self.pop = 1.0
+        n = len(self.X)
+        k = int(math.log2(max(2, n)) * 1.6)
+        self.audio.add(self.t, "double", self.sfx.note(k + 4), 0.6, pan_of(float(newX[0, 0])))
+        for i in idx[:4]:
+            self.parts += burst_parts(self.rng, self.X[i, 0], self.X[i, 1], self.theme.accent, 5, (120, 320), 0)
+
+    def draw(self, surf, font):
+        th = self.theme
+        c, R = self.c, self.R
+        if self.done_at is None:
+            # wall with the gap
+            g0 = self.gap_ang()
+            col = th.grad(0.15)
+            a_start = g0 + self.gap_w / 2
+            a_end = g0 - self.gap_w / 2 + 2 * math.pi
+            steps = 140
+            pts = [(c[0] + math.cos(a_start + (a_end - a_start) * i / steps) * (R + 4),
+                    c[1] + math.sin(a_start + (a_end - a_start) * i / steps) * (R + 4)) for i in range(steps + 1)]
+            pygame.draw.lines(surf, col, False, pts, 8)
+            pts2 = [(c[0] + (x - c[0]) * 1.04, c[1] + (y - c[1]) * 1.04) for x, y in pts]
+            pygame.draw.lines(surf, scale_col(col, 0.45), False, pts2, 2)
+            for a in (a_start, a_end):
+                pygame.draw.circle(surf, (255, 255, 255), (c[0] + math.cos(a) * (R + 4), c[1] + math.sin(a) * (R + 4)), 7)
+            # rods
+            for k in (0, 1):
+                a = self.angle(k)
+                u = np.array([math.cos(a), math.sin(a)])
+                rc = th.grad(0.25 + 0.6 * k) if not th.rainbow else hue_col(th.h0 + 0.5 * k, 0.7, 1)
+                p1, p2 = c - u * (R - 8), c + u * (R - 8)
+                pygame.draw.line(surf, scale_col(rc, 0.35), p1, p2, 16)
+                pygame.draw.line(surf, rc, p1, p2, 6)
+            pygame.draw.circle(surf, scale_col(th.accent, 0.3), c, self.hub)
+            pygame.draw.circle(surf, th.accent, c, self.hub, 4)
+        for f in self.frags:
+            x, y, vx, vy, a, av, life = f
+            dd = 24
+            pygame.draw.line(surf, scale_col(th.grad(0.15), min(1, life)), (x - math.cos(a + 1.57) * dd, y - math.sin(a + 1.57) * dd),
+                             (x + math.cos(a + 1.57) * dd, y + math.sin(a + 1.57) * dd), 8)
+        for b in self.lost:
+            pygame.draw.circle(surf, (85, 85, 100), (b[0], b[1]), self.br)
+        self.trail.append(self.X.copy())
+        nt = 5 if len(self.X) < 150 else 2
+        self.trail = [tr for tr in self.trail if len(tr) == len(self.X)][-nt:]
+        if not self.trail:
+            self.trail = [self.X.copy()]
+        cols = [th.ball(self.hue[i], self.t) for i in range(len(self.X))]
+        draw_balls(surf, self.X, self.trail, cols, self.br, th.ball_style)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 58, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(96 * (1 + 0.25 * self.pop))
+        text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 170, 385))
+        text(surf, font, f"BALLS / {self.target}", 30, (170, 175, 200), (cx - 170, 455), shadow=False)
+        text(surf, font, f"{self.nlost}", 96, (200, 200, 215), (cx + 170, 385))
+        text(surf, font, "ESCAPED", 30, (170, 175, 200), (cx + 170, 455), shadow=False)
+
+
+# --------------------------------------------------------------------------- bands (box, growing ball)
+class BandsScene(Scene):
+    """Square-box strings formula with a twist: thick rubber bands (1-3 strands)
+    act like trampolines. Every hit breaks a strand; when the last strand snaps the
+    band is gone and the ball GROWS. Bigger ball = harder hits = chain snaps."""
+    mode = "bands"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.x0, self.x1 = 130, 950
+        self.y0, self.y1 = 520, 1560
+        self.g = r.uniform(2300, 2600)
+        self.r0 = 16.0
+        self.br = self.r0
+        n = n or r.randint(62, 72)
+        self.nb = n
+        self.by = np.linspace(self.y0 + 300, self.y1 - 40, n)
+        self.hp = [r.choice([1, 2, 2, 3, 3, 3, 4]) for _ in range(n)]
+        self.hp0 = list(self.hp)
+        self.bcol = [theme.grad(i / (n - 1)) for i in range(n)]
+        self.wob = [None] * n       # (t0, amp, x)
+        self.cur = 0
+        self.r_end = r.uniform(118, 135)
+        self.dr = (self.r_end - self.r0) / n
+        x = r.uniform(self.x0 + 200, self.x1 - 200)
+        self.b = [x, self.y0 + 120, r.choice([-1, 1]) * r.uniform(260, 420), 600.0]
+        self.trail = []
+        self.ropes = Ropes(self.x0, self.x1, self.y0, self.y1, self.g * 0.12)
+        self.hue = r.random()
+        self.parts = []
+        self.shake = 0.0
+        self.pick_text(n)
+
+    def progress(self):
+        return self.cur / self.nb
+
+    def finished(self):
+        return self.cur >= self.nb
+
+    def power(self):
+        return 1 + int((self.br - self.r0) / 45)
+
+    def step(self, dt):
+        b = self.b
+        r = self.br
+        b[3] += self.g * dt
+        b[0] += b[2] * dt
+        b[1] += b[3] * dt
+        if b[0] < self.x0 + r:
+            b[0] = self.x0 + r
+            b[2] = abs(b[2])
+        if b[0] > self.x1 - r:
+            b[0] = self.x1 - r
+            b[2] = -abs(b[2])
+        if b[1] < self.y0 + r:
+            b[1] = self.y0 + r
+            b[3] = abs(b[3])
+            self.audio.add(self.t, "bounce", self.sfx.note(9), 0.2, pan_of(b[0]))
+        if self.cur < self.nb and b[3] > 0 and b[1] + r >= self.by[self.cur]:
+            i = self.cur
+            y = self.by[i]
+            dmg = self.power()
+            self.hp[i] -= dmg
+            self.wob[i] = (self.t, min(80, 25 + b[3] * 0.03 + r * 0.25), b[0])
+            if self.hp[i] > 0:
+                b[1] = y - r
+                h = b[1] - (self.y0 + r)
+                b[3] = -math.sqrt(2 * self.g * max(h, 1)) * 1.01
+                b[2] += self.rng.uniform(-60, 60)
+                b[2] = math.copysign(min(max(abs(b[2]), 200), 600), b[2])
+                self.audio.add(self.t, "hit", self.sfx.note(3 + self.hp[i]), 0.45, pan_of(b[0]))
+                self.parts += burst_parts(self.rng, b[0], y, self.bcol[i], 4, (80, 260), 80)
+            else:
+                self.snap(i, b[0])
+                self.cur += 1
+                self.br = min(self.br + self.dr, self.r_end)
+                self.pop = 1.0
+                b[3] *= 0.8
+                if self.cur >= self.nb:
+                    b[3] = max(b[3], 600)
+        if b[1] > self.y1 - self.br:
+            b[1] = self.y1 - self.br
+            b[3] = -abs(b[3]) * (0.55 if self.done_at is not None else 1)
+            if self.done_at is not None and abs(b[3]) > 150:
+                self.shake = 1.0
+                self.audio.add(self.t, "hit", self.sfx.note(0), 0.8, 0)
+        self.ropes.step(dt)
+        self.parts = step_parts(self.parts, dt, 1300, 1.1)
+        self.shake = max(0.0, self.shake - dt * 3)
+
+    def snap(self, i, x):
+        y = self.by[i]
+        col = self.bcol[i]
+        x = min(max(x, self.x0 + 20), self.x1 - 20)
+        self.ropes.add(self.x0, x, y, col, 900)
+        self.ropes.add(self.x1, x, y, col, 900)
+        k = int(i / self.nb * 14)
+        self.audio.add(self.t, "snap", self.sfx.note(14 - k), 0.85, pan_of(x))
+        self.parts += burst_parts(self.rng, x, y, col, 10, (150, 450), 150)
+
+    def band_pts(self, i):
+        y = self.by[i]
+        w = self.wob[i]
+        if w is None:
+            return [(self.x0, y), (self.x1, y)]
+        t0, amp, hx = w
+        tau = self.t - t0
+        dip = amp * math.exp(-tau * 6) * math.cos(tau * 26)
+        if abs(dip) < 0.5:
+            return [(self.x0, y), (self.x1, y)]
+        hx = min(max(hx, self.x0 + 60), self.x1 - 60)
+        pts = []
+        for k in range(17):
+            x = self.x0 + (self.x1 - self.x0) * k / 16
+            f = (x - self.x0) / (hx - self.x0) if x <= hx else (self.x1 - x) / (self.x1 - hx)
+            pts.append((x, y + dip * (f ** 1.4)))
+        return pts
+
+    def draw(self, surf, font):
+        x0, x1, y0, y1 = self.x0, self.x1, self.y0, self.y1
+        for i in range(self.nb - 1, self.cur - 1, -1):
+            col = self.bcol[i]
+            pts = self.band_pts(i)
+            hp = max(self.hp[i], 0)
+            f = 1.0 if i == self.cur else 0.55
+            for s in range(hp):
+                off = (s - (hp - 1) / 2) * 6
+                p2 = [(x, y + off) for x, y in pts]
+                pygame.draw.lines(surf, scale_col(col, f), False, p2, 3)
+        self.ropes.draw(surf, 4)
+        pygame.draw.rect(surf, (55, 60, 80), (x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6), 3, border_radius=6)
+        b = self.b
+        col = self.theme.ball(self.hue, self.t)
+        self.trail.append((b[0], b[1]))
+        self.trail = self.trail[-6:]
+        r = int(self.br)
+        for k, p in enumerate(self.trail[:-1]):
+            ff = (k + 1) / len(self.trail)
+            pygame.draw.circle(surf, scale_col(col, ff * 0.6), p, max(2, int(r * ff * 0.9)))
+        draw_ball(surf, (b[0], b[1]), r, col, self.theme.ball_style)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 56, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(96 * (1 + 0.25 * self.pop))
+        text(surf, font, f"x{self.br / self.r0:.1f}", s, (255, 255, 255), (cx - 170, 380))
+        text(surf, font, "BALL SIZE", 30, (170, 175, 200), (cx - 170, 450), shadow=False)
+        text(surf, font, f"{self.nb - self.cur}", 96, (255, 255, 255), (cx + 170, 380))
+        text(surf, font, "BANDS LEFT", 30, (170, 175, 200), (cx + 170, 450), shadow=False)
+
+
+NEW_SCENES = {"scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
               "battle": "BattleScene", "heart": "HeartScene", "laser": "LaserScene", "star": "StarScene"}
 
 
@@ -2948,7 +3356,7 @@ def render(sc, out_path, watermark=None, preset="medium"):
     wav = os.path.join(tmpd, "a.wav")
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
-                           "-preset", preset, "-crf", "19", "-pix_fmt", "yuv420p", vid],
+                           "-preset", preset, "-crf", str(CRF), "-profile:v", "high", "-pix_fmt", "yuv420p", vid],
                           stdin=subprocess.PIPE)
     frame = 0
     while not sc.over():
@@ -2994,6 +3402,8 @@ def main():
     ap.add_argument("--n", type=int, help="main count: strings, balls, ring size... (mode specific)")
     ap.add_argument("--question", help="force the on-screen question")
     ap.add_argument("--hint", help="force the rule hint")
+    ap.add_argument("--fps", type=int, default=30, choices=[30, 60], help="60 = smoother motion (2x render time)")
+    ap.add_argument("--crf", type=int, default=19, help="x264 quality (lower = sharper, bigger file)")
     ap.add_argument("--list", action="store_true", help="list modes, palettes, instruments, scales")
     a = ap.parse_args()
     if a.list:
@@ -3004,6 +3414,10 @@ def main():
         return
     if not a.out:
         ap.error("--out is required")
+    global FPS, SUB, CRF
+    CRF = a.crf
+    if a.fps == 60:  # same physics step (1/120 s), twice the frames
+        FPS, SUB = 60, 2
     mode = a.mode if a.mode != "random" else random.choice(MODES)
     seed = a.seed
     if seed is None:
@@ -3017,13 +3431,14 @@ def main():
         sc.hint = a.hint
     dur = render(sc, a.out, a.watermark or None, a.preset)
     meta = {
-        "mode": mode, "seed": seed, "duration": round(dur, 2),
+        "mode": mode, "seed": seed, "duration": round(dur, 2), "fps": FPS,
         "finish": round(sc.done_at, 2) if sc.done_at else None,
         "palette": sc.theme.name, "background": sc.theme.bg, "ball_style": sc.theme.ball_style,
         "sound": sc.sfx.describe(), "hook": sc.hook, "question": sc.question, "hint": sc.hint,
         "win": sc.win_msg,
         "remake": f"python3 code/satisfy.py --mode {mode} --seed {seed}" + (f" --n {a.n}" if a.n else "")
                   + (f" --palette {a.palette}" if a.palette else "")
+                  + (f" --fps {a.fps}" if a.fps != 30 else "") + (f" --crf {a.crf}" if a.crf != 19 else "")
                   + (f' --question "{a.question}"' if a.question else "")
                   + (f' --hint "{a.hint}"' if a.hint else "") + f" --out {os.path.basename(a.out)}",
     }

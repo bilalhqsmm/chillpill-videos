@@ -1,0 +1,20 @@
+{
+  "mode": "scissor",
+  "seed": 293996,
+  "duration": 68.17,
+  "fps": 60,
+  "finish": 64.17,
+  "palette": "gold",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "core",
+  "sound": "glass / F hirajoshi + pad",
+  "hook": "BREATHE AND WATCH",
+  "question": "Will it reach 1000?",
+  "hint": "Out of the gap = gone",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode scissor --seed 293996 --fps 60 --crf 16 --question \"Will it reach 1000?\" --out 01-circle-scissor-1000.mp4"
+}
