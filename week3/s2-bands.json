@@ -1,0 +1,20 @@
+{
+  "mode": "bands",
+  "seed": 263825,
+  "duration": 66.95,
+  "fps": 60,
+  "finish": 62.95,
+  "palette": "rainbow",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "glass / D hirajoshi + pad",
+  "hook": "PURE SATISFACTION",
+  "question": "How big will it get?",
+  "hint": "Snap = it grows",
+  "win": "IT GOT HUGE!",
+  "remake": "python3 code/satisfy.py --mode bands --seed 263825 --fps 60 --crf 16 --question \"How big will it get?\" --out 02-box-bands-grow.mp4"
+}

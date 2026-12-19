@@ -1,0 +1,20 @@
+{
+  "mode": "press",
+  "seed": 695952,
+  "duration": 69.48,
+  "fps": 60,
+  "finish": 65.48,
+  "palette": "grape",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "marimba / D egyptian",
+  "hook": "SO SATISFYING",
+  "question": "Will it reach 1000?",
+  "hint": "Caught in the clap = 2X",
+  "win": "1000 REACHED!",
+  "remake": "python3 code/satisfy.py --mode press --seed 695952 --fps 60 --crf 18 --question \"Will it reach 1000?\" --out c2-press.mp4"
+}

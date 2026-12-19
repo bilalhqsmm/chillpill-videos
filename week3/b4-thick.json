@@ -1,0 +1,20 @@
+{
+  "mode": "thick",
+  "seed": 292619,
+  "duration": 66.4,
+  "fps": 60,
+  "finish": 62.4,
+  "palette": "sakura",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "ring",
+  "sound": "marimba / C hirajoshi + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "Can they break 172 thick bands?",
+  "hint": "x2 zone = DOUBLE",
+  "win": "ALL GONE!",
+  "remake": "python3 code/satisfy.py --mode thick --seed 292619 --palette sakura --fps 60 --crf 18 --out b4-thick.mp4"
+}

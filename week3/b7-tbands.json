@@ -1,0 +1,20 @@
+{
+  "mode": "tbands",
+  "seed": 362617,
+  "duration": 71.95,
+  "fps": 60,
+  "finish": 67.95,
+  "palette": "gold",
+  "background": [
+    2,
+    6,
+    13
+  ],
+  "ball_style": "core",
+  "sound": "kalimba / G egyptian + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "How big will it get?",
+  "hint": "Every snap = BIGGER ball",
+  "win": "MAX SIZE!",
+  "remake": "python3 code/satisfy.py --mode tbands --seed 362617 --palette gold --fps 60 --crf 18 --question \"How big will it get?\" --out b7-tbands.mp4"
+}

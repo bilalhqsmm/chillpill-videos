@@ -1,0 +1,20 @@
+{
+  "mode": "climbboss",
+  "seed": 653129,
+  "duration": 62.02,
+  "fps": 60,
+  "finish": 58.02,
+  "palette": "aurora",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "ring",
+  "sound": "soft / Bb in-sen",
+  "hook": "WAIT FOR THE END",
+  "question": "Can 1 ball beat the BOSS?",
+  "hint": "Floor x2 = DOUBLE",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode climbboss --seed 653129 --palette aurora --fps 60 --crf 18 --out b5-climbboss.mp4"
+}

@@ -1,0 +1,20 @@
+{
+  "mode": "hammer",
+  "seed": 836074,
+  "duration": 62.58,
+  "fps": 60,
+  "finish": 58.58,
+  "palette": "aurora",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "ring",
+  "sound": "glass / A lydian + pad",
+  "hook": "99% CAN'T LOOK AWAY",
+  "question": "Can they fill it to 100%?",
+  "hint": "Every clash = more balls",
+  "win": "IT BURST!",
+  "remake": "python3 code/satisfy.py --mode hammer --seed 836074 --fps 60 --crf 18 --question \"Can they fill it to 100%?\" --out c3-hammer.mp4"
+}

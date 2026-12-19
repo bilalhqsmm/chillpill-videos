@@ -1,0 +1,20 @@
+{
+  "mode": "race",
+  "seed": 442297,
+  "duration": 61.5,
+  "fps": 60,
+  "finish": 57.38,
+  "palette": "rainbow",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "solid",
+  "sound": "kalimba / C minor-penta",
+  "hook": "WATCH TILL THE END",
+  "question": "Pick a side: Red or Blue?",
+  "hint": "x2 zone = DOUBLE",
+  "win": "RED WINS!",
+  "remake": "python3 code/satisfy.py --mode race --seed 442297 --fps 60 --crf 18 --out b3-race.mp4"
+}

@@ -1,0 +1,20 @@
+{
+  "mode": "press",
+  "seed": 38655,
+  "duration": 66.27,
+  "fps": 60,
+  "finish": 62.27,
+  "palette": "rainbow",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "pluck / F minor-penta",
+  "hook": "SO SATISFYING",
+  "question": "Can 1 ball become 1000?",
+  "hint": "Sound on",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode press --seed 38655 --fps 60 --crf 18 --question \"Can 1 ball become 1000?\" --out c4-press.mp4"
+}

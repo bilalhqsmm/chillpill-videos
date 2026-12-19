@@ -1,0 +1,20 @@
+{
+  "mode": "hammer",
+  "seed": 456910,
+  "duration": 62.67,
+  "fps": 60,
+  "finish": 58.67,
+  "palette": "grape",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "ring",
+  "sound": "pluck / C dorian",
+  "hook": "RELAX AND WATCH",
+  "question": "Will it fill the circle?",
+  "hint": "Sound on",
+  "win": "100% FULL!",
+  "remake": "python3 code/satisfy.py --mode hammer --seed 456910 --fps 60 --crf 18 --question \"Will it fill the circle?\" --out c5-hammer.mp4"
+}

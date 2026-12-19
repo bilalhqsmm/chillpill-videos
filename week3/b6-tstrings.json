@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 709542,
+  "duration": 62.28,
+  "fps": 60,
+  "finish": 58.28,
+  "palette": "xmas",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "solid",
+  "sound": "glass / Bb egyptian + pad",
+  "hook": "YOUR DAILY CHILL PILL",
+  "question": "Will all 675 strings break?",
+  "hint": "x2 zone = 2 balls",
+  "win": "ALL GONE!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 709542 --palette xmas --fps 60 --crf 18 --out b6-tstrings.mp4"
+}

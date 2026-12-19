@@ -1,0 +1,20 @@
+{
+  "mode": "boss",
+  "seed": 7262,
+  "duration": 66.32,
+  "fps": 60,
+  "finish": 62.32,
+  "palette": "ember",
+  "background": [
+    9,
+    4,
+    7
+  ],
+  "ball_style": "solid",
+  "sound": "bell / A lydian",
+  "hook": "THE ENDING THOUGH...",
+  "question": "Can they beat the BOSS band?",
+  "hint": "Save power for the BOSS",
+  "win": "BOSS DEFEATED!",
+  "remake": "python3 code/satisfy.py --mode boss --seed 7262 --palette ember --fps 60 --crf 18 --out b1-boss.mp4"
+}

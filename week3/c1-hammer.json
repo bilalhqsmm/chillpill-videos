@@ -1,0 +1,20 @@
+{
+  "mode": "hammer",
+  "seed": 58381,
+  "duration": 62.3,
+  "fps": 60,
+  "finish": 58.3,
+  "palette": "grape",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "solid",
+  "sound": "kalimba / F in-sen + pad",
+  "hook": "WATCH TILL THE END",
+  "question": "Will it fill the circle?",
+  "hint": "Every clash = more balls",
+  "win": "100% FULL!",
+  "remake": "python3 code/satisfy.py --mode hammer --seed 58381 --fps 60 --crf 18 --question \"Will it fill the circle?\" --out c1-hammer.mp4"
+}

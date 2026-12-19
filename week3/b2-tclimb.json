@@ -1,0 +1,20 @@
+{
+  "mode": "tclimb",
+  "seed": 595703,
+  "duration": 63.72,
+  "fps": 60,
+  "finish": 59.72,
+  "palette": "ocean",
+  "background": [
+    9,
+    4,
+    7
+  ],
+  "ball_style": "solid",
+  "sound": "pluck / E lydian",
+  "hook": "WAIT FOR IT...",
+  "question": "Can it touch the top?",
+  "hint": "Each bounce gains height",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode tclimb --seed 595703 --palette ocean --fps 60 --crf 18 --question \"Can it touch the top?\" --out b2-tclimb.mp4"
+}
