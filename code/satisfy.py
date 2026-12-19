@@ -52,7 +52,7 @@ BAR_Y = 1622
 WM_Y = 1665
 
 MODES = ["strings", "climb", "rings", "grow", "bricks", "wave",
-         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands", "clash"]
+         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands", "clash", "hammer", "tstrings", "tclimb", "boss", "climbboss", "thick", "race", "tbands", "press"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "..", "brand", "logo.png")
@@ -80,6 +80,7 @@ PALETTES = {
     "mint":    ((150, 255, 210), (255, 110, 190), (170, 255, 220)),
     "lava":    ((255, 230, 60), (255, 30, 30), (255, 200, 60)),
     "grape":   ((200, 120, 255), (60, 30, 200), (210, 160, 255)),
+    "xmas":    ((255, 50, 70), (40, 225, 100), (255, 215, 90)),
     "rainbow": (None, None, (255, 230, 90)),
 }
 BACKGROUNDS = [(4, 4, 9), (6, 3, 14), (2, 6, 13), (9, 4, 7), (3, 9, 9), (0, 0, 0), (8, 6, 3)]
@@ -93,6 +94,14 @@ HOOKS = [
     "BREATHE AND WATCH", "THIS WILL CALM YOU",
 ]
 QUESTIONS = {
+    "press":   ["Will it reach {n}?", "Caught in the clap = 2x", "Can 1 ball become {n}?"],
+    "tstrings": ["Can they snap all {n} strings?", "1 ball vs {n} strings", "Will all {n} strings break?"],
+    "tclimb":  ["Can it touch the top?", "Can 1 ball climb {n} strings?", "Will it reach the top?"],
+    "boss":    ["Can they beat the BOSS band?", "{n} strings + 1 BOSS. Can they win?", "Wait for the BOSS band"],
+    "climbboss": ["Can it break the BOSS at the top?", "Climb {n} strings, then the BOSS", "Can 1 ball beat the BOSS?"],
+    "thick":   ["Can they break {n} thick bands?", "Thick bands need 3 hits. Can they?", "1 ball vs {n} thick bands"],
+    "race":    ["Red vs Blue: who snaps more?", "Pick a side: Red or Blue?", "Red or Blue? Comment now"],
+    "tbands":  ["How big will it get?", "Every snap = bigger ball", "Can it break all {n} bands?"],
     "strings": ["Can they snap all {n} strings?", "Will all {n} strings break?",
                 "1 ball vs {n} strings", "Can they clear {n} strings?",
                 "How fast can {n} strings snap?"],
@@ -113,12 +122,21 @@ QUESTIONS = {
     "battle":  ["Red vs Blue: who takes the ring?", "Who owns the ring at the end?", "Red or Blue?"],
     "heart":   ["Can they fill the heart?", "Every bounce = 2 balls. Fill it?", "How fast will the heart fill?"],
     "laser":   ["How many survive the lasers?", "{n} balls vs lasers", "Guess how many survive"],
+    "hammer":  ["Will it fill the circle?", "Every clash = more balls", "Can they fill it to 100%?"],
     "clash":   ["Will it reach {n}?", "Can 1 ball become {n}?", "Caught in the clash = 2x"],
     "scissor": ["Will it reach {n}?", "Can 1 ball become {n}?", "Caught = 2x. Can it hit {n}?"],
     "bands":   ["How big will it get?", "Every snap = bigger ball", "Can it break all {n} bands?"],
     "star":    ["1 ball vs a neon star", "Can they cut the whole star?", "How many pieces?"],
 }
 HINTS = {
+    "press":   ["Caught in the clap = 2X", "Squeezed = DOUBLE", "Sound on"],
+    "tstrings": ["Touch the x2 zone = DOUBLE", "x2 zone = 2 balls", "Every x2 = twice the power"],
+    "tclimb":  ["Every bounce = higher", "Floor x2 = DOUBLE", "Each bounce gains height"],
+    "boss":    ["The last band has 300 HP", "x2 zone = DOUBLE", "Save power for the BOSS"],
+    "climbboss": ["Floor x2 = DOUBLE", "The top band is a BOSS", "Every bounce = higher"],
+    "thick":   ["Thick bands need more hits", "x2 zone = DOUBLE", "Bright = 3 hits left"],
+    "race":    ["Each colour doubles on its own", "x2 zone = DOUBLE", "Every snap = 1 point"],
+    "tbands":  ["Every snap = BIGGER ball", "Thick bands need more hits", "Snap = it grows"],
     "strings": ["Touch the x2 zone = DOUBLE", "x2 zone = 2 balls", "Every x2 = twice the power"],
     "climb":   ["Every bounce = higher", "Each bounce gains height", "Floor x2 = DOUBLE"],
     "rings":   ["Every ring broken = +1 ball", "Find the gap = +1 ball", "Each escape adds a ball"],
@@ -132,12 +150,21 @@ HINTS = {
     "battle":  ["Hit a tile = it changes colour", "Red ball paints red", "Every hit flips a tile"],
     "heart":   ["Every bounce = 2 balls", "1 bounce = 2 balls", "Bounce = double"],
     "laser":   ["Touch a laser = pop", "A new laser every few seconds", "Avoid the beams"],
+    "hammer":  ["Every clash = more balls", "Sound on", "Clash = new balls"],
     "clash":   ["Caught in the clash = 2X", "Between the blades = DOUBLE", "Slip past = missed"],
     "scissor": ["Caught between the rods = 2X", "Squeezed = 2 balls", "Out of the gap = gone"],
     "bands":   ["Every snap = BIGGER ball", "Thick bands need more hits", "Snap = it grows"],
     "star":    ["Every few seconds +1 ball", "The ball cuts the star", "Cut every piece"],
 }
 WINS = {
+    "press":   ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
+    "tstrings": ["ALL SNAPPED!", "CLEAN SWEEP!", "ALL GONE!"],
+    "tclimb":  ["IT TOUCHED THE TOP!", "TOP REACHED!", "IT MADE IT!"],
+    "boss":    ["BOSS DEFEATED!", "THE BOSS FELL!", "VICTORY!"],
+    "climbboss": ["BOSS DEFEATED!", "IT BROKE THROUGH!", "TOP REACHED!"],
+    "thick":   ["ALL BANDS BROKEN!", "CLEAN SWEEP!", "ALL GONE!"],
+    "race":    ["RED WINS!", "BLUE WINS!"],
+    "tbands":  ["IT GOT HUGE!", "ALL BANDS SNAPPED!", "MAX SIZE!"],
     "strings": ["ALL SNAPPED!", "CLEAN SWEEP!", "ALL GONE!"],
     "climb":   ["IT TOUCHED THE TOP!", "TOP REACHED!", "IT MADE IT!"],
     "rings":   ["ESCAPED!", "FREEDOM!", "ALL RINGS BROKEN!"],
@@ -151,6 +178,7 @@ WINS = {
     "battle":  ["RED WINS!", "BLUE WINS!"],
     "heart":   ["HEART FULL!", "FILLED!", "100% LOVE!"],
     "laser":   ["SURVIVED!"],
+    "hammer":  ["100% FULL!", "FILLED!", "IT BURST!"],
     "clash":   ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
     "scissor": ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
     "bands":   ["IT GOT HUGE!", "ALL BANDS SNAPPED!", "MAX SIZE!"],
@@ -331,6 +359,22 @@ class Audio:
                         for k, m in enumerate([2.0, 2.76, 4.1, 5.4])) * 0.18
             nz = np.diff(rng.standard_normal(len(t)), prepend=0) * np.exp(-t / 0.03) * 0.5
             s = boom * 0.9 + clang + nz
+        elif kind == "kick":
+            t = _env_t(0.4)
+            s = np.sin(2 * np.pi * np.cumsum(48 + 110 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.16)
+            s[: int(SR * 0.003)] += 0.3
+        elif kind == "hat":
+            t = _env_t(0.06)
+            nz = np.diff(np.diff(rng.standard_normal(len(t) + 2)))
+            s = nz * np.exp(-t / 0.012) * 0.25
+        elif kind == "bongo":
+            t = _env_t(0.3)
+            ph = 2 * np.pi * np.cumsum(f * (1 + 0.35 * np.exp(-t / 0.015))) / SR
+            s = (np.sin(ph) + 0.25 * np.sin(2.3 * ph)) * np.exp(-t / 0.09) * 0.6
+        elif kind == "bass":
+            t = _env_t(1.4)
+            ph = 2 * np.pi * f * t
+            s = (np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.exp(-t / 0.7) * (1 - np.exp(-t / 0.01)) * 0.5
         elif kind == "win":  # rising arpeggio through the scale + held chord
             t = _env_t(3.2)
             s = np.zeros(len(t))
@@ -687,13 +731,15 @@ class Scene:
 
 # --------------------------------------------------------------------------- strings / climb
 class StringsScene(Scene):
-    def __init__(self, seed, theme, sfx, climb=False, nstr=None):
+    q_y, c_y, l_y = 262, 375, 445
+
+    def __init__(self, seed, theme, sfx, climb=False, nstr=None, y0=500):
         super().__init__(seed, theme, sfx)
         self.mode = "climb" if climb else "strings"
         r = self.rng
         self.climb = climb
         self.x0, self.x1 = 130, 950
-        self.y0, self.y1 = 500, 1560
+        self.y0, self.y1 = y0, 1560
         self.g = r.uniform(2100, 2500)
         self.br = r.randint(13, 17)
         n = r.randint(520, 640) if not climb else r.randint(330, 400)
@@ -781,8 +827,7 @@ class StringsScene(Scene):
                     if self.cur >= self.nstr:
                         break
                     y = self.sy[self.cur]
-                    self.snap(self.cur, B[i, 0], B[i, 3])
-                    self.cur += 1
+                    self.strike(i, B[i, 0], B[i, 3])
                     B[i, 1] = y - r
                     h = B[i, 1] - (self.y0 + r)
                     B[i, 3] = -math.sqrt(2 * self.g * max(h, 1)) * 1.01
@@ -801,8 +846,7 @@ class StringsScene(Scene):
                     if self.cur >= self.nstr:
                         break
                     y = self.sy[self.cur]
-                    self.snap(self.cur, B[i, 0], B[i, 3])
-                    self.cur += 1
+                    self.strike(i, B[i, 0], B[i, 3])
                     B[i, 1] = y + r
                     B[i, 3] = abs(B[i, 3]) * 0.92
                     B[i, 2] += self.rng.uniform(-70, 70)
@@ -825,6 +869,11 @@ class StringsScene(Scene):
             self.audio.add(self.t, "double", self.sfx.note(10) * (1 + 0.06 * min(self.zone_hits, 12)), 0.65,
                            pan_of(B[splits[0], 0]))
         self.ropes.step(dt)
+
+    def strike(self, bi, x, vy):
+        """ball bi hits the current string; base: it always snaps"""
+        self.snap(self.cur, x, vy)
+        self.cur += 1
 
     def snap(self, i, x, vy):
         y = self.sy[i]
@@ -865,20 +914,23 @@ class StringsScene(Scene):
         self.trail.append(self.balls[:, :2].copy())
         nt = 7 if len(self.balls) < 120 else 3
         self.trail = self.trail[-nt:]
-        cols = [self.theme.ball(self.bhue[i], self.t) for i in range(len(self.balls))]
+        cols = self.ball_colors()
         draw_balls(surf, self.balls, self.trail, cols, self.br, self.theme.ball_style)
+
+    def ball_colors(self):
+        return [self.theme.ball(self.bhue[i], self.t) for i in range(len(self.balls))]
 
     def draw_ui(self, surf, font):
         cx = W // 2
         if self.done_at is None:
-            text(surf, font, self.question, 54, (255, 255, 255), (cx, 262))
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, self.q_y))
         else:
-            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, self.q_y))
         s = int(96 * (1 + 0.25 * self.pop))
-        text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 150, 375))
-        text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 150, 445), shadow=False)
-        text(surf, font, f"{self.left()}", 96, (255, 255, 255), (cx + 150, 375))
-        text(surf, font, "STRINGS LEFT", 30, (170, 175, 200), (cx + 150, 445), shadow=False)
+        text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 150, self.c_y))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 150, self.l_y), shadow=False)
+        text(surf, font, f"{self.left()}", 96, (255, 255, 255), (cx + 150, self.c_y))
+        text(surf, font, "STRINGS LEFT", 30, (170, 175, 200), (cx + 150, self.l_y), shadow=False)
 
 
 # --------------------------------------------------------------------------- rings
@@ -3120,12 +3172,16 @@ class BandsScene(Scene):
     act like trampolines. Every hit breaks a strand; when the last strand snaps the
     band is gone and the ball GROWS. Bigger ball = harder hits = chain snaps."""
     mode = "bands"
+    q_y, c_y, l_y = 262, 380, 450
 
-    def __init__(self, seed, theme, sfx, n=None):
+    def __init__(self, seed, theme, sfx, n=None, tall=False):
         super().__init__(seed, theme, sfx)
         r = self.rng
         self.x0, self.x1 = 130, 950
-        self.y0, self.y1 = 520, 1560
+        self.y0, self.y1 = (410 if tall else 520), 1560
+        if tall:
+            self.mode = "tbands"
+            self.q_y, self.c_y, self.l_y, self.hook_y = 212, 302, 364, 132
         self.g = r.uniform(2300, 2600)
         self.r0 = 16.0
         self.br = self.r0
@@ -3260,14 +3316,14 @@ class BandsScene(Scene):
     def draw_ui(self, surf, font):
         cx = W // 2
         if self.done_at is None:
-            text(surf, font, self.question, 56, (255, 255, 255), (cx, 262))
+            text(surf, font, self.question, 56, (255, 255, 255), (cx, self.q_y))
         else:
-            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, self.q_y))
         s = int(96 * (1 + 0.25 * self.pop))
-        text(surf, font, f"x{self.br / self.r0:.1f}", s, (255, 255, 255), (cx - 170, 380))
-        text(surf, font, "BALL SIZE", 30, (170, 175, 200), (cx - 170, 450), shadow=False)
-        text(surf, font, f"{self.nb - self.cur}", 96, (255, 255, 255), (cx + 170, 380))
-        text(surf, font, "BANDS LEFT", 30, (170, 175, 200), (cx + 170, 450), shadow=False)
+        text(surf, font, f"x{self.br / self.r0:.1f}", s, (255, 255, 255), (cx - 170, self.c_y))
+        text(surf, font, "BALL SIZE", 30, (170, 175, 200), (cx - 170, self.l_y), shadow=False)
+        text(surf, font, f"{self.nb - self.cur}", 96, (255, 255, 255), (cx + 170, self.c_y))
+        text(surf, font, "BANDS LEFT", 30, (170, 175, 200), (cx + 170, self.l_y), shadow=False)
 
 
 # --------------------------------------------------------------------------- clash (clock hands doubler)
@@ -3580,13 +3636,834 @@ class ClashScene(Scene):
                  (self.gain_pos[0], self.gain_pos[1] - 40 - age * 60 + (0 if self.gain_pos[1] > 1075 else 140)), alpha=a)
 
 
-NEW_SCENES = {"clash": "ClashScene", "scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
+# --------------------------------------------------------------------------- hammer (beat clash, circle fills up)
+HAMMER_COLS = [(255, 80, 200), (255, 225, 80), (80, 130, 255), (255, 95, 70), (80, 255, 215),
+               (255, 200, 60), (255, 165, 135), (190, 110, 255), (255, 110, 220)]
+
+
+class HammerScene(Scene):
+    """Two metal hammers on thin arms, pinned at the circle centre, swing towards
+    each other and CLASH on the beat (bass boom), bounce back and meet again on
+    the other side. Every clash sprays new balls from the clash point; the balls
+    pile up (they collide with each other) and get swept by the hammers until the
+    circle is full. Background beat track is generated on the same grid."""
+    mode = "hammer"
+    show_bar = True
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        from scipy.spatial import cKDTree
+        self.KD = cKDTree
+        r = self.rng
+        theme.bg = (0, 0, 0)
+        self.c = np.array([540.0, 1080.0])
+        self.R = 425.0
+        self.target = n or 4000
+        self.bpm = r.uniform(112, 120)
+        self.beat = 60.0 / self.bpm
+        self.period = self.beat * 2
+        self.t0 = 0.7
+        self.g = 1500.0
+        self.p_prev = r.uniform(0, 6.283)       # last clash angle
+        self.dA = 1                             # hammer A direction on this swing
+        self.swing = self.new_swing(0)
+        self.k = 0
+        cols = list(HAMMER_COLS)
+        r.shuffle(cols)
+        self.stage_cols = cols
+        self.stage = 0
+        self.rim_col = cols[0]
+        self.X = np.array([[self.c[0] + r.uniform(-120, 120), self.c[1] - 150]])
+        self.P = self.X.copy()
+        self.V = np.array([[r.uniform(-300, 300), 0.0]])
+        self.col = np.array([cols[0]], float)
+        self.side = np.zeros((1, 2))
+        self.queue = []          # pending spawns [count_left, x, y, dirx, diry, col, rate]
+        self.parts = []
+        self.frags = []
+        self.shake = 0.0
+        self.flash_rim = 0.0
+        self.counter = 1
+        self.sched = [(0, 1), (1.6, 2), (2.7, 4), (3.7, 8), (4.8, 16), (7, 40), (11, 150), (17, 500),
+                      (26, 1250), (36, 2300), (46, 3300), (56, self.target)]
+        self.music()
+        self.pick_text(self.target)
+
+    # ---------------- motion
+    def new_swing(self, k):
+        r = self.rng
+        tA = self.t0 + k * self.period
+        span = r.uniform(0.75, 1.25) * math.pi       # A's travel; B travels 2pi - span
+        return (tA - self.period if k else 0.0, tA, span)
+
+    def angles(self):
+        t_start, t_hit, span = self.swing
+        if self.done_at is not None or self.t < (self.t0 if self.k == 0 else 0):
+            pass
+        s = (self.t - t_start) / max(1e-6, t_hit - t_start)
+        s = min(max(s, 0.0), 1.0)
+        e = s ** 1.7
+        if self.k == 0:   # first swing: start open (A at p-1.2, B at p+1.2) and close
+            a = self.p_prev + self.dA * (-1.3 + 1.3 * e)
+            b = self.p_prev - self.dA * (-1.3 + 1.3 * e)
+            return a, b, e, s
+        a = self.p_prev + self.dA * span * e
+        b = self.p_prev - self.dA * (2 * math.pi - span) * e
+        return a, b, e, s
+
+    def omegas(self):
+        t_start, t_hit, span = self.swing
+        T = t_hit - t_start
+        s = min(max((self.t - t_start) / T, 0), 1)
+        de = 1.7 * s ** 0.7 / T
+        if self.k == 0:
+            return self.dA * 1.3 * de, -self.dA * 1.3 * de
+        return self.dA * span * de, -self.dA * (2 * math.pi - span) * de
+
+    def radius(self):
+        n = max(1, len(self.X))
+        return float(np.clip(15 * (n / 30) ** -0.2, 6.4, 15))
+
+    def want(self, t):
+        pts = self.sched
+        for (t1, n1), (t2, n2) in zip(pts, pts[1:]):
+            if t <= t2:
+                f = (t - t1) / (t2 - t1)
+                return int(round(math.exp(math.log(n1) + f * (math.log(n2) - math.log(n1)))))
+        return self.target
+
+    def half_w(self, al):
+        h0 = self.R * 0.47
+        f = np.clip((al - h0) / (self.R - h0), 0, 1)
+        return np.where(al < h0, 2.5, 6 + 22 * f)
+
+    def progress(self):
+        return min(1.0, len(self.X) / self.target)
+
+    def finished(self):
+        return len(self.X) >= self.target and not self.queue and self.t > getattr(self, "full_t", 1e9) + 1.6
+
+    # ---------------- music (same beat grid as the clashes)
+    def music(self):
+        sf = self.sfx
+        b = self.beat
+        T = DURATION_CAP + 8
+        n = int((T - self.t0) / (b / 2)) + 1
+        for i in range(n):
+            t = self.t0 + i * b / 2 - 0.0
+            if t < 0:
+                continue
+            if i % 2 == 0:
+                self.audio.add(t, "kick", 55, 0.55 if (i // 2) % 2 else 0.3, 0)
+            self.audio.add(t + 0.005, "hat", 8000, 0.16 if i % 2 else 0.09, 0.3 if i % 4 == 1 else -0.3)
+            if i % 4 == 3 or (i % 8 == 5):
+                step = [0, 2, 4, 2, 5, 4, 7, 4][(i // 4) % 8]
+                self.audio.add(t, "bongo", sf.note(step + 5), 0.35, -0.4 if i % 8 == 3 else 0.4)
+        bar = b * 4
+        for j in range(int(T / bar) + 1):
+            root = [0, 0, 3, 4, 0, 0, 5, 4][j % 8]
+            self.audio.add(self.t0 + j * bar, "bass", sf.note(root, -1), 0.55, 0)
+            self.audio.add(self.t0 + j * bar + b * 2.5, "bass", sf.note(root, -1), 0.35, 0)
+
+    # ---------------- simulation
+    def step(self, dt):
+        r = self.radius()
+        if self.done_at is None:
+            t_start, t_hit, span = self.swing
+            if self.t >= t_hit:
+                self.clash()
+        a, b, e, s = self.angles()
+        wa, wb = self.omegas()
+        if self.done_at is not None:
+            wa = wb = 0.0
+        self.shake = max(0.0, self.shake - dt * 5)
+        self.flash_rim = max(0.0, self.flash_rim - dt * 2.5)
+        self.parts = step_parts(self.parts, dt, 900, 1.2)
+        # spawn stream
+        if self.queue and self.done_at is None:
+            q = self.queue[0]
+            k = min(q[0], max(1, int(q[6] * dt + self.rng.random())))
+            q[0] -= k
+            ang = math.atan2(q[4], q[3])
+            new = []
+            vs = []
+            for _ in range(k):
+                aa = ang + self.rng.uniform(-0.55, 0.55)
+                sp = self.rng.uniform(350, 900)
+                new.append([q[1] + self.rng.uniform(-8, 8), q[2] + self.rng.uniform(-8, 8)])
+                vs.append([math.cos(aa) * sp, math.sin(aa) * sp])
+            new = np.array(new)
+            vs = np.array(vs)
+            self.X = np.vstack([self.X, new])
+            self.P = np.vstack([self.P, new - vs * dt])
+            self.V = np.vstack([self.V, vs])
+            jit = np.array([[self.rng.uniform(-25, 25) for _ in range(3)] for _ in range(k)])
+            self.col = np.vstack([self.col, np.clip(np.array(q[5], float) + jit, 0, 255)])
+            self.side = np.vstack([self.side, np.zeros((k, 2))])
+            if q[0] <= 0:
+                self.queue.pop(0)
+            if len(self.X) >= self.target and not hasattr(self, "full_t"):
+                self.full_t = self.t
+        X = self.X
+        if self.done_at is not None:
+            self.V[:, 1] += 1300 * dt
+            X += self.V * dt
+            for f in self.frags:
+                f[3] += 1300 * dt
+                f[0] += f[2] * dt
+                f[1] += f[3] * dt
+                f[4] += f[5] * dt
+                f[6] -= dt * 0.6
+            self.frags = [f for f in self.frags if f[6] > 0]
+            return
+        # predict
+        prev = X.copy()
+        X += self.V * dt
+        X[:, 1] += self.g * dt * dt
+        c = self.c
+        # ball-ball
+        if len(X) > 1:
+            pairs = self.KD(X).query_pairs(2 * r, output_type="ndarray")
+            if len(pairs):
+                i, j = pairs[:, 0], pairs[:, 1]
+                for _ in range(2):
+                    d = X[j] - X[i]
+                    dist = np.sqrt((d ** 2).sum(1)) + 1e-6
+                    ov = (2 * r - dist) / dist * 0.5
+                    ov = np.maximum(ov, 0)[:, None] * d * 0.9
+                    corr = np.zeros_like(X)
+                    np.add.at(corr, i, -ov)
+                    np.add.at(corr, j, ov)
+                    X += corr
+        # hammers
+        for k, (ang, w) in enumerate(((a, wa), (b, wb))):
+            u = np.array([math.cos(ang), math.sin(ang)])
+            nv = np.array([-u[1], u[0]])
+            d = X - c
+            dn = d @ nv
+            al = d @ u
+            free = (al <= 0) | (al > self.R + r)
+            self.side[free, k] = np.where(dn[free] >= 0, 1.0, -1.0)
+            new = self.side[:, k] == 0
+            self.side[new, k] = np.where(dn[new] >= 0, 1.0, -1.0)
+            sd = self.side[:, k]
+            hw = self.half_w(al) + r
+            hit = (~free) & ((np.abs(dn) < hw) | (np.sign(dn) != sd))
+            if hit.any():
+                idx = np.where(hit)[0]
+                X[idx] += (sd[idx] * hw[idx] - dn[idx])[:, None] * nv
+                # hammer drags the ball along its swing
+                X[idx] += (w * al[idx] * dt * 0.15)[:, None] * nv
+        # hub + wall
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        m = dist > self.R - r
+        if m.any():
+            X[m] = c + d[m] / dist[m, None] * (self.R - r)
+        m = dist < 10 + r
+        if m.any():
+            X[m] = c + d[m] / dist[m, None] * (10 + r)
+        V = (X - prev) / dt
+        # bounce off the rim a bit (PBD alone is dead)
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        rim = dist > self.R - r - 0.5
+        if rim.any():
+            nrm = d[rim] / dist[rim, None]
+            vn = (self.V[rim] * nrm).sum(1)
+            vt = self.V[rim] - vn[:, None] * nrm
+            bounce = np.where(vn > 0, -vn * (0.55 if len(X) < 200 else 0.15), (V[rim] * nrm).sum(1))
+            V[rim] = vt * 0.995 + bounce[:, None] * nrm
+            if len(X) < 40:
+                for ii in np.where(rim)[0][:2]:
+                    if (self.V[ii] ** 2).sum() > 400 ** 2:
+                        self.audio.add(self.t, "bounce", self.sfx.note(7), 0.12, pan_of(X[ii, 0]))
+        sp = np.hypot(V[:, 0], V[:, 1])
+        fast = sp > 2200
+        if fast.any():
+            V[fast] *= (2200 / sp[fast])[:, None]
+        self.V = V
+        # slowly blend everything towards the current stage colour
+        if len(self.col) and int(self.t * 120) % 6 == 0:
+            self.col += (np.array(self.rim_col, float) - self.col) * 0.004
+        self.counter = len(self.X)
+
+    def clash(self):
+        a, b, e, s = self.angles()
+        p = (a + b) / 2 if self.k else self.p_prev
+        p = math.atan2(math.sin(a) + math.sin(b), math.cos(a) + math.cos(b))
+        self.k += 1
+        self.p_prev = p
+        self.dA = -self.dA          # bounce back
+        self.swing = self.new_swing(self.k)
+        if self.k % 5 == 0:
+            self.stage = (self.stage + 1) % len(self.stage_cols)
+        self.rim_col = self.stage_cols[self.stage]
+        self.shake = 1.0
+        self.flash_rim = 1.0
+        u = np.array([math.cos(p), math.sin(p)])
+        px, py = self.c + u * self.R * 0.72
+        self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, pan_of(px))
+        for _ in range(2):
+            self.parts += burst_parts(self.rng, px, py, (255, 245, 225), 8, (250, 700), 0)
+        want = self.want(self.t)
+        pending = sum(q[0] for q in self.queue)
+        add = max(1 if len(self.X) + pending < self.target else 0, want - len(self.X) - pending)
+        add = min(add, self.target - len(self.X) - pending)
+        if add > 0:
+            rate = max(30, add / 0.35)
+            self.queue.append([add, px, py, -u[0], -u[1], self.rim_col, rate])
+            self.pop = 1.0
+            self.audio.add(self.t + 0.06, "double", self.sfx.note(4 + min(10, int(math.log2(add + 1)))), 0.45, pan_of(px))
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(2), 1.1, 0)
+        self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, 0)
+        c, R = self.c, self.R
+        for k in range(60):
+            a = k / 60 * 6.28
+            sp = self.rng.uniform(300, 700)
+            self.frags.append([c[0] + math.cos(a) * R, c[1] + math.sin(a) * R,
+                               math.cos(a) * sp, math.sin(a) * sp - 300, a, self.rng.uniform(-6, 6), 1.0])
+        d = self.X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-6
+        sp = np.array([self.rng.uniform(400, 1200) for _ in range(len(self.X))])
+        self.V = d / dist[:, None] * sp[:, None] + np.array([0, -400.0])
+
+    # ---------------- drawing
+    def hammer_strips(self, ang, off):
+        """silver cone head as shaded strips (dark edges, bright highlight)"""
+        c = self.c + off
+        u = np.array([math.cos(ang), math.sin(ang)])
+        nv = np.array([-u[1], u[0]])
+        h0, h1 = self.R * 0.47, self.R - 5
+        out = []
+        shades = [0.35, 0.55, 0.8, 1.0, 0.85, 0.6, 0.45, 0.3]
+        ns = len(shades)
+        for k, sh in enumerate(shades):
+            f0, f1 = -1 + 2 * k / ns, -1 + 2 * (k + 1) / ns
+            w0, w1 = 6.0, 28.0
+            poly = [c + u * h0 + nv * w0 * f0, c + u * h1 + nv * w1 * f0,
+                    c + u * h1 + nv * w1 * f1, c + u * h0 + nv * w0 * f1]
+            out.append(([tuple(p) for p in poly], sh))
+        return out, c, u, nv, h0, h1
+
+    def draw_hammer(self, surf, ang, off):
+        strips, c, u, nv, h0, h1 = self.hammer_strips(ang, off)
+        pygame.draw.line(surf, (120, 124, 135), c, c + u * h0, 3)        # thin arm
+        for poly, sh in strips:
+            v = int(45 + 125 * sh)
+            pygame.draw.polygon(surf, (v, v, min(255, v + 10)), poly)
+        # collar + rim plate
+        for al, w, L in ((h0 + 4, 11, 16), (h1 - 6, 30, 10)):
+            q = c + u * al
+            poly = [q + nv * w - u * L / 2, q + nv * w + u * L / 2, q - nv * w + u * L / 2, q - nv * w - u * L / 2]
+            pygame.draw.polygon(surf, (150, 152, 165), [tuple(p) for p in poly])
+            pygame.draw.polygon(surf, (225, 228, 238), [tuple(p) for p in poly], 2)
+        pygame.draw.line(surf, (40, 40, 48), c + u * h0 + nv * 2, c + u * h1 + nv * 8, 1)
+
+    def draw(self, surf, font):
+        sh = self.shake
+        off = np.array([self.rng.uniform(-1, 1) * 9 * sh, self.rng.uniform(-1, 1) * 9 * sh])
+        c = self.c + off
+        R = self.R
+        if self.done_at is None:
+            rc = lerp_col(self.rim_col, (255, 255, 255), 0.55 + 0.45 * (1 - self.flash_rim))
+            glow = scale_col(self.rim_col, 0.25 + 0.75 * self.flash_rim)
+            pygame.draw.circle(surf, glow, c, R + 10 + 6 * sh, 10)
+            pygame.draw.circle(surf, rc, c, R + 3, 4)
+        r = self.radius()
+        if self.done_at is None or True:
+            X = self.X + off
+            cols = self.col.astype(int)
+            ri = max(2, int(round(r)))
+            hl = max(1, int(r * 0.35))
+            for i in range(len(X)):
+                x, y = X[i]
+                cc = cols[i]
+                pygame.draw.circle(surf, (int(cc[0]), int(cc[1]), int(cc[2])), (x, y), ri)
+                pygame.draw.circle(surf, (255, 255, 255), (x - r * 0.3, y - r * 0.3), hl)
+        if self.done_at is None:
+            a, b, e, s = self.angles()
+            self.draw_hammer(surf, a, off)
+            self.draw_hammer(surf, b, off)
+            pygame.draw.circle(surf, (20, 20, 24), c, 10)
+            pygame.draw.circle(surf, (230, 230, 240), c, 10, 2)
+        for f in self.frags:
+            x, y, vx, vy, a, av, life = f
+            dd = 24
+            pygame.draw.line(surf, scale_col(self.rim_col, min(1, life)), (x - math.cos(a + 1.57) * dd, y - math.sin(a + 1.57) * dd),
+                             (x + math.cos(a + 1.57) * dd, y + math.sin(a + 1.57) * dd), 6)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 58, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.rim_col, (cx, 262))
+        s = int(96 * (1 + 0.2 * self.pop))
+        text(surf, font, f"{len(self.X)}", s, (255, 255, 255), (cx - 170, 385))
+        text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 170, 455), shadow=False)
+        pct = int(100 * min(1, len(self.X) / self.target))
+        text(surf, font, f"{pct}%", 96, (255, 255, 255), (cx + 170, 385))
+        text(surf, font, "FULL", 30, (170, 175, 200), (cx + 170, 455), shadow=False)
+
+
+# --------------------------------------------------------------------------- press (2 pistons clap on the beat)
+def beat_music(audio, sfx, t0, beat, T):
+    """drum + bass bed on a fixed beat grid (kick, hats, bongos, bass)"""
+    n = int((T - t0) / (beat / 2)) + 1
+    for i in range(n):
+        t = t0 + i * beat / 2
+        if t < 0:
+            continue
+        if i % 2 == 0:
+            audio.add(t, "kick", 55, 0.55 if (i // 2) % 2 else 0.3, 0)
+        audio.add(t + 0.005, "hat", 8000, 0.16 if i % 2 else 0.09, 0.3 if i % 4 == 1 else -0.3)
+        if i % 4 == 3 or i % 8 == 5:
+            step = [0, 2, 4, 2, 5, 4, 7, 4][(i // 4) % 8]
+            audio.add(t, "bongo", sfx.note(step + 5), 0.35, -0.4 if i % 8 == 3 else 0.4)
+    bar = beat * 4
+    for j in range(int(T / bar) + 1):
+        root = [0, 0, 3, 4, 0, 0, 5, 4][j % 8]
+        audio.add(t0 + j * bar, "bass", sfx.note(root, -1), 0.55, 0)
+        audio.add(t0 + j * bar + beat * 2.5, "bass", sfx.note(root, -1), 0.35, 0)
+
+
+class PressScene(Scene):
+    """Two heavy pistons sit opposite each other on the rim. On every beat they turn
+    to a new angle and SLAM into the middle, clapping their pads together (bass boom).
+    Balls squeezed between the pads come out x2, shot sideways; the rest are missed."""
+    mode = "press"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        theme.bg = (0, 0, 0)
+        self.c = np.array([540.0, 1080.0])
+        self.R = 420.0
+        self.target = n or 1000
+        self.br = 11
+        self.Lp = r.uniform(125, 145)     # pad length
+        self.T = 40.0                     # pad thickness
+        self.bpm = r.uniform(64, 70)
+        self.beat = 60 / self.bpm
+        self.P = self.beat * 2            # one clap every 2 beats
+        self.t0 = 1.0
+        self.th = r.uniform(0, 3.14)
+        self.th_from = self.th
+        self.th_to = self.th + r.choice([-1, 1]) * r.uniform(0.6, 1.4)
+        self.k = 0
+        self.d_out = self.R - 30
+        self.d = self.d_out
+        self.aim_i = 0
+        self.vd = 0.0
+        self.claps = 0
+        self.last_gain = 0
+        self.gain_t = -9
+        ang = r.uniform(0, 6.28)
+        self.X = np.array([[self.c[0] + math.cos(ang) * 150, self.c[1] + math.sin(ang) * 150]])
+        sp = r.uniform(450, 600)
+        a2 = r.uniform(0, 6.28)
+        self.V = np.array([[math.cos(a2) * sp, math.sin(a2) * sp]])
+        self.hue = np.array([r.random()])
+        self.cool = np.zeros(1)
+        self.trap = np.zeros(1, bool)
+        self.parts = []
+        self.frags = []
+        self.shake = 0.0
+        self.flash_rim = 0.0
+        self.stage_cols = list(HAMMER_COLS)
+        r.shuffle(self.stage_cols)
+        self.rim_col = self.stage_cols[0]
+        self.trail = [self.X.copy()]
+        beat_music(self.audio, sfx, self.t0 - self.P * 0.0, self.beat, DURATION_CAP + 8)
+        self.pick_text(self.target)
+
+    def progress(self):
+        return math.log2(max(1, len(self.X))) / math.log2(self.target)
+
+    def finished(self):
+        return len(self.X) >= self.target
+
+    def phase(self):
+        """0..1 inside the current clap cycle; the clap happens at u = 0.78"""
+        x = (self.t - self.t0) / self.P + 0.78
+        return x - math.floor(x), math.floor(x)
+
+    def pose(self):
+        u, k = self.phase()
+        d_in = self.T / 2
+        if u < 0.42:      # retracted, turning to the next angle
+            e = u / 0.42
+            e = e * e * (3 - 2 * e)
+            th = self.th_from + (self.th_to - self.th_from) * e
+            return th, self.d_out, 0.0
+        th = self.th_to
+        if u < 0.78:      # slam in, accelerating
+            e = (u - 0.42) / 0.36
+            d = self.d_out - (self.d_out - d_in) * e ** 2.2
+            vd = -(self.d_out - d_in) * 2.2 * e ** 1.2 / (0.36 * self.P)
+            return th, d, vd
+        e = (u - 0.78) / 0.22  # pull back
+        e = 1 - (1 - e) ** 2
+        return th, d_in + (self.d_out - d_in) * e, (self.d_out - d_in) * 2 * (1 - e) / (0.22 * self.P)
+
+    def step(self, dt):
+        r, c = self.br, self.c
+        u, k = self.phase()
+        if k != self.k and self.done_at is None and self.t > self.t0 - 0.01:
+            self.k = k
+            self.clap()
+        if len(self.X) < 8 and u < 0.40 and self.done_at is None and self.aim_i is not None and self.aim_i < len(self.X):
+            # early on the pistons track one ball while they turn, so the start is not slow
+            b = self.X[self.aim_i]
+            a = math.atan2(b[1] - c[1], b[0] - c[0])
+            da = (a - self.th_to + math.pi / 2) % math.pi - math.pi / 2
+            self.th_to += da * min(1.0, dt * 6)
+        th, d, vd = self.pose()
+        self.th, self.d, self.vd = th, d, vd
+        self.shake = max(0.0, self.shake - dt * 5)
+        self.flash_rim = max(0.0, self.flash_rim - dt * 2.5)
+        self.parts = step_parts(self.parts, dt, 900, 1.1)
+        X, V = self.X, self.V
+        self.cool -= dt
+        if self.done_at is not None:
+            V[:, 1] += 1300 * dt
+            X += V * dt
+            for f in self.frags:
+                f[3] += 1300 * dt
+                f[0] += f[2] * dt
+                f[1] += f[3] * dt
+                f[4] += f[5] * dt
+                f[6] -= dt * 0.6
+            self.frags = [f for f in self.frags if f[6] > 0]
+            return
+        V[:, 1] += 250 * dt
+        X += V * dt
+        uvec = np.array([math.cos(th), math.sin(th)])
+        lvec = np.array([-uvec[1], uvec[0]])
+        rel = X - c
+        al = rel @ uvec
+        lat = rel @ lvec
+        inlat = np.abs(lat) < self.Lp / 2 + r * 0.5
+        gap = d - self.T / 2
+        # trapped: squeezed between the pads just before the clap
+        if gap < r + 6 and vd < 0:
+            self.trap |= inlat & (np.abs(al) < gap + r + 2) & (self.cool <= 0)
+        if self.trap.any():
+            tr = self.trap
+            X[tr] -= np.outer(al[tr] - np.clip(al[tr], -max(gap, 0), max(gap, 0)), uvec)
+            V[tr] *= 0.5
+        for sgn in (1, -1):   # pad at +d and at -d along uvec
+            a = al * sgn
+            hitm = inlat & (~self.trap) & (self.cool <= 0) & (a > d - self.T / 2 - r) & (a < d + self.T / 2 + r)
+            if hitm.any():
+                idx = np.where(hitm)[0]
+                front = a[idx] < d
+                newa = np.where(front, d - self.T / 2 - r, d + self.T / 2 + r)
+                X[idx] += np.outer((newa - a[idx]) * sgn, uvec)
+                va = (V[idx] @ uvec) * sgn
+                padv = vd
+                appr = np.where(front, va > padv, va < padv)
+                j = idx[appr]
+                if len(j):
+                    vrel = va[appr] - padv
+                    # plough: carried along by the pad (a fast pad would fling it through the other one)
+                    k_el = np.where(np.abs(padv) > 300, 1.0, 2.0)
+                    V[j] -= np.outer((k_el * vrel) * sgn, uvec)
+                    if len(self.X) < 50:
+                        self.audio.add(self.t, "bounce", self.sfx.note(5), 0.15, pan_of(X[j[0], 0]))
+        # wall: elastic, keep speed lively
+        rel = X - c
+        dist = np.hypot(rel[:, 0], rel[:, 1]) + 1e-9
+        out = np.where(dist > self.R - r)[0]
+        if len(out):
+            nrm = rel[out] / dist[out, None]
+            X[out] = c + nrm * (self.R - r)
+            vn = (V[out] * nrm).sum(1)
+            V[out] -= (2 * np.maximum(vn, 0))[:, None] * nrm
+            sp = np.hypot(V[out, 0], V[out, 1])
+            V[out] *= (np.clip(sp, 380, 1100 if len(X) >= 8 else 520) / (sp + 1e-6))[:, None]
+            if len(self.X) < 30 and abs(vn[0]) > 250:
+                self.audio.add(self.t, "bounce", self.sfx.note(8), 0.12, pan_of(X[out[0], 0]))
+        self.counter = len(self.X)
+
+    def clap(self):
+        th = self.th_to
+        self.claps += 1
+        self.shake = 1.0
+        self.flash_rim = 1.0
+        self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, 0)
+        c = self.c
+        uvec = np.array([math.cos(th), math.sin(th)])
+        lvec = np.array([-uvec[1], uvec[0]])
+        for s in (-1, 1):
+            p = c + lvec * s * self.Lp / 2
+            self.parts += burst_parts(self.rng, p[0], p[1], (255, 245, 225), 8, (250, 650), 0)
+        idx = np.where(self.trap)[0]
+        self.trap[:] = False
+        idx = idx[: max(0, self.target - len(self.X))]
+        self.last_gain = len(idx)
+        self.gain_t = self.t
+        if len(idx):
+            if self.claps % 4 == 0:
+                self.rim_col = self.stage_cols[(self.claps // 4) % len(self.stage_cols)]
+            n = len(idx)
+            sp = np.array([self.rng.uniform(650, 1000) for _ in range(n)])[:, None]
+            jit = np.array([self.rng.uniform(-0.35, 0.35) for _ in range(n)])[:, None]
+            v1 = (lvec + uvec * jit) * sp
+            v2 = (-lvec - uvec * jit) * sp
+            self.X[idx] -= np.outer(self.X[idx] @ uvec - c @ uvec, uvec)
+            self.V[idx] = v1
+            self.cool[idx] = 0.25
+            self.X = np.vstack([self.X, self.X[idx]])
+            self.V = np.vstack([self.V, v2])
+            self.cool = np.concatenate([self.cool, np.full(n, 0.25)])
+            self.hue = np.concatenate([self.hue, (self.hue[idx] + 0.37) % 1])
+            self.trap = np.concatenate([self.trap, np.zeros(n, bool)])
+            self.trail = [self.X.copy()]
+            self.pop = 1.0
+            k = int(math.log2(max(2, len(self.X))) * 1.4)
+            self.audio.add(self.t + 0.04, "double", self.sfx.note(k + 4), 0.6, 0)
+        # next angle
+        self.th_from = th
+        self.th_to = th + self.rng.choice([-1, 1]) * self.rng.uniform(0.5, 1.5)
+        self.aim_i = self.rng.randrange(len(self.X)) if self.rng.random() < 0.75 else None
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(2), 1.1, 0)
+        c, R = self.c, self.R
+        for k in range(60):
+            a = k / 60 * 6.28
+            sp = self.rng.uniform(300, 700)
+            self.frags.append([c[0] + math.cos(a) * R, c[1] + math.sin(a) * R,
+                               math.cos(a) * sp, math.sin(a) * sp - 300, a, self.rng.uniform(-6, 6), 1.0])
+        d = self.X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-6
+        sp = np.array([self.rng.uniform(400, 1100) for _ in range(len(self.X))])
+        self.V = d / dist[:, None] * sp[:, None] + np.array([0, -400.0])
+
+    def metal_rect(self, surf, ctr, u, lv, half_l, half_t, base=(150, 154, 168)):
+        pts = [ctr + lv * half_l + u * half_t, ctr - lv * half_l + u * half_t,
+               ctr - lv * half_l - u * half_t, ctr + lv * half_l - u * half_t]
+        pygame.draw.polygon(surf, scale_col(base, 0.55), [tuple(p) for p in pts])
+        for k, f in enumerate((0.75, 0.45, 0.2)):   # shiny bands across the thickness
+            sh = 0.7 + 0.15 * k
+            pp = [ctr + lv * half_l * 0.98 + u * half_t * f, ctr - lv * half_l * 0.98 + u * half_t * f,
+                  ctr - lv * half_l * 0.98 - u * half_t * f * 0.3, ctr + lv * half_l * 0.98 - u * half_t * f * 0.3]
+            pygame.draw.polygon(surf, scale_col(base, sh), [tuple(p) for p in pp])
+        pygame.draw.polygon(surf, (215, 220, 235), [tuple(p) for p in pts], 2)
+
+    def draw(self, surf, font):
+        sh = self.shake
+        off = np.array([self.rng.uniform(-1, 1) * 8 * sh, self.rng.uniform(-1, 1) * 8 * sh])
+        c = self.c + off
+        R = self.R
+        th = self.th
+        if self.done_at is None:
+            glow = scale_col(self.rim_col, 0.3 + 0.7 * self.flash_rim)
+            pygame.draw.circle(surf, glow, c, R + 14 + 5 * sh, 8)
+            pygame.draw.circle(surf, (120, 124, 140), c, R + 6, 10)
+            pygame.draw.circle(surf, (200, 205, 220), c, R + 1, 2)
+            for k in range(48):  # bolts on the rim
+                a = k / 48 * 6.283
+                pygame.draw.circle(surf, (210, 214, 228), (c[0] + math.cos(a) * (R + 6), c[1] + math.sin(a) * (R + 6)), 2)
+        self.trail.append(self.X.copy())
+        nt = 5 if len(self.X) < 150 else 2
+        self.trail = [t for t in self.trail if len(t) == len(self.X)][-nt:] or [self.X.copy()]
+        cols = [self.theme.ball(self.hue[i], self.t) for i in range(len(self.X))]
+        draw_balls(surf, self.X + off, [t + off for t in self.trail], cols, self.br, self.theme.ball_style)
+        if self.done_at is None:
+            u = np.array([math.cos(th), math.sin(th)])
+            lv = np.array([-u[1], u[0]])
+            for sgn in (1, -1):
+                uu = u * sgn
+                pad_c = c + uu * self.d
+                # stem from the rim to the pad, and the motor block on the rim
+                p_rim = c + uu * (R + 6)
+                pygame.draw.line(surf, (95, 98, 110), p_rim, pad_c + uu * self.T / 2, 16)
+                pygame.draw.line(surf, (190, 195, 210), p_rim, pad_c + uu * self.T / 2, 4)
+                self.metal_rect(surf, c + uu * (R + 22), uu, lv, 34, 18, (110, 114, 128))
+                self.metal_rect(surf, pad_c, uu, lv, self.Lp / 2, self.T / 2)
+                for f in (-0.7, -0.35, 0, 0.35, 0.7):
+                    q = pad_c + lv * f * self.Lp / 2
+                    pygame.draw.circle(surf, (235, 238, 248), q, 3)
+        for f in self.frags:
+            x, y, vx, vy, a, av, life = f
+            dd = 24
+            pygame.draw.line(surf, scale_col((170, 175, 190), min(1, life)), (x - math.cos(a + 1.57) * dd, y - math.sin(a + 1.57) * dd),
+                             (x + math.cos(a + 1.57) * dd, y + math.sin(a + 1.57) * dd), 8)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 58, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.rim_col, (cx, 262))
+        s = int(96 * (1 + 0.25 * self.pop))
+        text(surf, font, f"{len(self.X)}", s, (255, 255, 255), (cx - 170, 385))
+        text(surf, font, f"BALLS / {self.target}", 30, (170, 175, 200), (cx - 170, 455), shadow=False)
+        text(surf, font, f"{self.claps}", 96, (200, 200, 215), (cx + 170, 385))
+        text(surf, font, "CLAPS", 30, (170, 175, 200), (cx + 170, 455), shadow=False)
+        age = self.t - self.gain_t
+        if self.done_at is None and age < 0.9 and self.claps:
+            a = int(255 * min(1, (0.9 - age) / 0.35))
+            msg = f"+{self.last_gain}" if self.last_gain else "MISSED!"
+            colr = self.rim_col if self.last_gain else (255, 90, 90)
+            text(surf, font, msg, int(70 + 30 * max(0, 1 - age * 4)), colr, (cx, 1080 - 520 - age * 40), alpha=a)
+
+
+# --------------------------------------------------------------------------- box variants (taller box, new twists)
+RACE_COLS = [(255, 60, 90), (60, 150, 255)]
+
+
+class BoxScene(StringsScene):
+    """Taller box (top raised, bottom unchanged) + a twist on the proven strings formula.
+    variant: tstrings (classic), tclimb (classic climb), boss (last string is a BOSS band
+    with lots of HP), climbboss, thick (strings need 1-3 hits), race (red vs blue: who
+    snaps more strings)."""
+    q_y, c_y, l_y = 212, 302, 364
+    hook_y = 132
+
+    def __init__(self, seed, theme, sfx, n=None, variant="tstrings"):
+        climb = variant in ("tclimb", "climbboss")
+        r0 = random.Random(f"box-{seed}")
+        if n is None:
+            n = {"tstrings": r0.randint(560, 680), "tclimb": r0.randint(340, 400), "boss": r0.randint(430, 500),
+                 "climbboss": r0.randint(260, 300), "thick": r0.randint(150, 180), "race": r0.randint(520, 600)}[variant]
+        super().__init__(seed, theme, sfx, climb=climb, nstr=n, y0=410)
+        self.variant = variant
+        self.mode = variant
+        r = self.rng
+        self.shp = np.ones(n, int)
+        self.sflash = np.zeros(n)
+        self.boss = variant in ("boss", "climbboss")
+        if self.boss:
+            self.boss_hp0 = r.randint(260, 320) if variant == "boss" else r.randint(140, 170)
+            self.shp[-1] = self.boss_hp0
+        if variant == "thick":
+            self.shp = np.array([r.choice([1, 2, 2, 3, 3]) for _ in range(n)])
+        self.shp0 = self.shp.copy()
+        self.race = variant == "race"
+        if self.race:
+            B = self.balls[0].copy()
+            B2 = B.copy()
+            B[0] = self.x0 + 220
+            B2[0] = self.x1 - 220
+            B2[2] = -B[2]
+            self.balls = np.array([B, B2])
+            self.bhue = np.array([0.0, 0.5])
+            self.team = np.array([0, 1])
+            self.score = [0, 0]
+            self.trail = [self.balls[:, :2].copy()]
+            self.counter = 2
+        self.pick_text(n)
+
+    def split(self, idx):
+        n0 = len(self.balls)
+        super().split(idx)
+        if self.race and len(self.balls) > n0:
+            self.team = np.append(self.team, self.team[idx])
+
+    def ball_colors(self):
+        if self.race:
+            out = []
+            for i in range(len(self.balls)):
+                c = RACE_COLS[self.team[i]]
+                f = 0.85 + 0.15 * math.sin(self.bhue[i] * 20 + self.t * 2)
+                out.append(scale_col(c, f))
+            return out
+        return super().ball_colors()
+
+    def strike(self, bi, x, vy):
+        i = self.cur
+        if self.boss and i == self.nstr - 1 and getattr(self, "boss_t", None) is None:
+            self.boss_t = self.t
+        self.shp[i] -= 1
+        self.sflash[i] = 1.0
+        if self.shp[i] > 0:
+            if not self.boss or i != self.nstr - 1 or self.rng.random() < 0.35:
+                self.audio.add(self.t, "hit", self.string_note(i), 0.35 if not self.boss else 0.5, pan_of(x))
+            if self.boss and i == self.nstr - 1:
+                self.pop = max(self.pop, 0.5)
+            return
+        if self.race:
+            self.score[self.team[bi]] += 1
+        if self.boss and i == self.nstr - 1:
+            self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, 0)
+            self.audio.add(self.t, "shatter", self.sfx.note(2), 0.9, 0)
+        self.snap(i, x, vy)
+        self.cur += 1
+
+    def step(self, dt):
+        super().step(dt)
+        self.sflash = np.maximum(0, self.sflash - dt * 6) if self.t % 0.05 < dt else self.sflash
+
+    def draw(self, surf, font):
+        x0, x1 = self.x0, self.x1
+        if self.variant == "thick" and self.cur < self.nstr:
+            for i in range(self.cur, self.nstr):
+                hp = self.shp[i]
+                if hp > 1:
+                    y = self.sy[i]
+                    pygame.draw.line(surf, scale_col(self.scol[i], 0.3 + 0.15 * hp), (x0, y), (x1, y), 1 + hp)
+        super().draw(surf, font)
+        if self.boss and self.cur < self.nstr:
+            i = self.nstr - 1
+            y = self.sy[i]
+            f = self.shp[i] / self.boss_hp0
+            col = self.theme.accent
+            wob = 4 * self.sflash[i] * math.sin(self.t * 70)
+            th = int(6 + 12 * f)
+            pygame.draw.line(surf, scale_col(col, 0.35), (x0, y + wob), (x1, y + wob), th + 10)
+            pygame.draw.line(surf, lerp_col(col, (255, 255, 255), 0.4 * self.sflash[i]), (x0, y + wob), (x1, y + wob), th)
+            ly = y + (-34 if not self.climb else 34)
+            text(surf, font, f"BOSS  {self.shp[i]}", 34, (255, 255, 255), ((x0 + x1) / 2, ly), shadow=True)
+
+    def left(self):
+        return self.nstr - self.cur
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.race:
+            if self.done_at is None:
+                text(surf, font, self.question, 54, (255, 255, 255), (cx, self.q_y))
+            else:
+                w = 0 if self.score[0] >= self.score[1] else 1
+                text(surf, font, ["RED WINS!", "BLUE WINS!"][w], 88, RACE_COLS[w], (cx, self.q_y))
+            for k, sx in ((0, cx - 170), (1, cx + 170)):
+                text(surf, font, f"{self.score[k]}", int(96 * (1 + 0.15 * self.pop)), RACE_COLS[k], (sx, self.c_y))
+                text(surf, font, ["RED", "BLUE"][k] + " SNAPS", 30, (170, 175, 200), (sx, self.l_y), shadow=False)
+            text(surf, font, "VS", 44, (200, 200, 215), (cx, self.c_y))
+            return
+        if self.boss and self.cur >= self.nstr - 1 and self.done_at is None:
+            text(surf, font, "FINAL BOSS BAND!", 60, self.theme.accent, (cx, self.q_y))
+            s = int(96 * (1 + 0.25 * self.pop))
+            text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 150, self.c_y))
+            text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 150, self.l_y), shadow=False)
+            text(surf, font, f"{max(0, self.shp[-1])}", 96, (255, 120, 120), (cx + 150, self.c_y))
+            text(surf, font, "BOSS HP", 30, (170, 175, 200), (cx + 150, self.l_y), shadow=False)
+            return
+        super().draw_ui(surf, font)
+
+
+BOX_VARIANTS = ("tstrings", "tclimb", "boss", "climbboss", "thick", "race")
+NEW_SCENES = {"press": "PressScene", "hammer": "HammerScene", "clash": "ClashScene", "scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
               "battle": "BattleScene", "heart": "HeartScene", "laser": "LaserScene", "star": "StarScene"}
 
 
 def make_scene(mode, seed, palette=None, instrument=None, scale=None, n=None):
     theme = Theme(seed, palette)
     sfx = SoundStyle(seed, instrument, scale)
+    if mode in BOX_VARIANTS:
+        return BoxScene(seed, theme, sfx, n=n, variant=mode)
+    if mode == "tbands":
+        return BandsScene(seed, theme, sfx, n=n, tall=True)
     if mode in NEW_SCENES:
         return globals()[NEW_SCENES[mode]](seed, theme, sfx, n=n)
     if mode == "strings":
@@ -3618,6 +4495,11 @@ def good_ending(mode, sc):
     """extra checks so the ending is worth waiting for"""
     if mode == "battle":  # a clear winner, and the lead changed at least once
         return abs(sc.pct() - 0.5) >= 0.05
+    if mode == "race":   # close but clear winner
+        a, b = sc.score
+        return 0.04 <= abs(a - b) / max(1, a + b) <= 0.3
+    if mode in ("boss", "climbboss"):  # the boss fight lasts a few seconds
+        return getattr(sc, "boss_t", None) is not None and sc.done_at - sc.boss_t >= 5
     if mode == "laser":  # a handful survive
         return 2 <= len(sc.B) <= 12
     return True
