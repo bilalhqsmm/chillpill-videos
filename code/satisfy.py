@@ -631,6 +631,7 @@ class Scene:
     def __init__(self, seed, theme, sfx):
         self.seed = seed
         self.rng = random.Random(seed)
+        self.vrng = random.Random(f"view-{seed}")  # drawing-only randomness (never touches the physics)
         self.trng = random.Random(f"text-{seed}")
         self.theme = theme
         self.sfx = sfx
@@ -3583,7 +3584,7 @@ class ClashScene(Scene):
         th = self.theme
         c, R = self.c, self.R
         if self.done_at is None:
-            sx = self.rng.uniform(-1, 1) * 10 * self.shake
+            sx = self.vrng.uniform(-1, 1) * 10 * self.shake
             col = th.grad(0.15)
             cc = (c[0] + sx, c[1])
             pygame.draw.circle(surf, col, cc, R + 5, 8)
@@ -3965,7 +3966,7 @@ class HammerScene(Scene):
 
     def draw(self, surf, font):
         sh = self.shake
-        off = np.array([self.rng.uniform(-1, 1) * 9 * sh, self.rng.uniform(-1, 1) * 9 * sh])
+        off = np.array([self.vrng.uniform(-1, 1) * 9 * sh, self.vrng.uniform(-1, 1) * 9 * sh])
         c = self.c + off
         R = self.R
         if self.done_at is None:
@@ -4260,7 +4261,7 @@ class PressScene(Scene):
 
     def draw(self, surf, font):
         sh = self.shake
-        off = np.array([self.rng.uniform(-1, 1) * 8 * sh, self.rng.uniform(-1, 1) * 8 * sh])
+        off = np.array([self.vrng.uniform(-1, 1) * 8 * sh, self.vrng.uniform(-1, 1) * 8 * sh])
         c = self.c + off
         R = self.R
         th = self.th
