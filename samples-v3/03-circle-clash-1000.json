@@ -1,0 +1,20 @@
+{
+  "mode": "clash",
+  "seed": 4,
+  "duration": 65.35,
+  "fps": 60,
+  "finish": 61.35,
+  "palette": "rainbow",
+  "background": [
+    9,
+    4,
+    7
+  ],
+  "ball_style": "ring",
+  "sound": "bell / D minor-penta",
+  "hook": "THIS WILL CALM YOU",
+  "question": "Will it reach 1000?",
+  "hint": "Caught in the clash = 2X",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode clash --seed 4 --fps 60 --crf 18 --question \"Will it reach 1000?\" --out 03-circle-clash-1000.mp4"
+}

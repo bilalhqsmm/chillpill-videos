@@ -52,7 +52,7 @@ BAR_Y = 1622
 WM_Y = 1665
 
 MODES = ["strings", "climb", "rings", "grow", "bricks", "wave",
-         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands"]
+         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands", "clash"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "..", "brand", "logo.png")
@@ -113,6 +113,7 @@ QUESTIONS = {
     "battle":  ["Red vs Blue: who takes the ring?", "Who owns the ring at the end?", "Red or Blue?"],
     "heart":   ["Can they fill the heart?", "Every bounce = 2 balls. Fill it?", "How fast will the heart fill?"],
     "laser":   ["How many survive the lasers?", "{n} balls vs lasers", "Guess how many survive"],
+    "clash":   ["Will it reach {n}?", "Can 1 ball become {n}?", "Caught in the clash = 2x"],
     "scissor": ["Will it reach {n}?", "Can 1 ball become {n}?", "Caught = 2x. Can it hit {n}?"],
     "bands":   ["How big will it get?", "Every snap = bigger ball", "Can it break all {n} bands?"],
     "star":    ["1 ball vs a neon star", "Can they cut the whole star?", "How many pieces?"],
@@ -131,6 +132,7 @@ HINTS = {
     "battle":  ["Hit a tile = it changes colour", "Red ball paints red", "Every hit flips a tile"],
     "heart":   ["Every bounce = 2 balls", "1 bounce = 2 balls", "Bounce = double"],
     "laser":   ["Touch a laser = pop", "A new laser every few seconds", "Avoid the beams"],
+    "clash":   ["Caught in the clash = 2X", "Between the blades = DOUBLE", "Slip past = missed"],
     "scissor": ["Caught between the rods = 2X", "Squeezed = 2 balls", "Out of the gap = gone"],
     "bands":   ["Every snap = BIGGER ball", "Thick bands need more hits", "Snap = it grows"],
     "star":    ["Every few seconds +1 ball", "The ball cuts the star", "Cut every piece"],
@@ -149,6 +151,7 @@ WINS = {
     "battle":  ["RED WINS!", "BLUE WINS!"],
     "heart":   ["HEART FULL!", "FILLED!", "100% LOVE!"],
     "laser":   ["SURVIVED!"],
+    "clash":   ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
     "scissor": ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
     "bands":   ["IT GOT HUGE!", "ALL BANDS SNAPPED!", "MAX SIZE!"],
     "star":    ["STAR DESTROYED!", "ALL PIECES CUT!", "NOTHING LEFT!"],
@@ -321,6 +324,13 @@ class Audio:
             tone = inst_tone(inst, f)
             m = min(len(s), len(tone))
             s[:m] += tone[:m] * 0.6
+        elif kind == "bang":  # metal clash: low boom + clang + noise burst
+            t = _env_t(1.2)
+            boom = np.sin(2 * np.pi * (55 + 60 * np.exp(-t / 0.05)) * t) * np.exp(-t / 0.25)
+            clang = sum(np.sin(2 * np.pi * f * m * t + k) * np.exp(-t / (0.5 / (k + 1)))
+                        for k, m in enumerate([2.0, 2.76, 4.1, 5.4])) * 0.18
+            nz = np.diff(rng.standard_normal(len(t)), prepend=0) * np.exp(-t / 0.03) * 0.5
+            s = boom * 0.9 + clang + nz
         elif kind == "win":  # rising arpeggio through the scale + held chord
             t = _env_t(3.2)
             s = np.zeros(len(t))
@@ -3260,7 +3270,317 @@ class BandsScene(Scene):
         text(surf, font, "BANDS LEFT", 30, (170, 175, 200), (cx + 170, 450), shadow=False)
 
 
-NEW_SCENES = {"scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
+# --------------------------------------------------------------------------- clash (clock hands doubler)
+class ClashScene(Scene):
+    """Two toothed blades pinned at the circle centre swing towards each other like
+    clock hands (one left, one right), CLASH, bounce back, swing round and clash
+    again at the top. Balls trapped between the blades at a clash come out x2;
+    balls that slip past the blade tips are missed. Goal: reach the target."""
+    mode = "clash"
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx)
+        r = self.rng
+        self.c = np.array([540.0, 1075.0])
+        self.R = 420.0
+        self.hub = 46.0
+        self.L = self.R - 14.0   # blade tip almost touches the rim
+        self.br = 10
+        self.g = r.uniform(1300, 1600)
+        self.target = n or 1000
+        self.phmin = 0.11
+        self.ph = self.phmin + 0.9               # open angle from the bottom line
+        self.dir = -1                            # closing towards the bottom first
+        self.om0 = r.uniform(0.6, 0.68)
+        self.pause = 0.0
+        self.clashes = 0
+        self.caught_total = 0
+        self.last_gain = 0
+        self.gain_t = -9.0
+        self.gain_pos = (540, 1075)
+        self.shock = []                          # [x, y, age]
+        ang = r.uniform(-2.4, -0.7)
+        self.X = np.array([[self.c[0] + math.cos(ang) * 230, self.c[1] + math.sin(ang) * 230]])
+        self.V = np.array([[r.uniform(-250, 250), 0.0]])
+        self.cool = np.zeros(1)
+        self.hue = np.array([r.random()])
+        self.side = np.zeros((1, 2))
+        self.trap = np.zeros(1, bool)
+        self.parts = []
+        self.frags = []
+        self.trail = [self.X.copy()]
+        self.counter = 1
+        self.shake = 0.0
+        self.pick_text(self.target)
+
+    # blade angles (screen coords, pi/2 = straight down)
+    def angles(self):
+        return math.pi / 2 + self.ph, math.pi / 2 - self.ph
+
+    def half_w(self, along):
+        return 7 + 36 * np.clip(along / self.L, 0, 1) ** 1.3
+
+    def progress(self):
+        return math.log2(max(1, len(self.X))) / math.log2(self.target)
+
+    def finished(self):
+        return len(self.X) >= self.target
+
+    def omega(self):
+        # speed up a little over time and accelerate into every clash
+        lim = self.phmin if self.dir < 0 else math.pi - self.phmin
+        u = 1 - abs(self.ph - lim) / (math.pi - 2 * self.phmin)
+        return self.om0 * (1 + 0.004 * self.t) * (0.55 + 1.1 * u * u)
+
+    def on_finish(self):
+        super().on_finish()
+        self.audio.add(self.t, "shatter", self.sfx.note(2), 1.1, 0)
+        c, R = self.c, self.R
+        for k in range(48):
+            a = k / 48 * 6.28
+            sp = self.rng.uniform(300, 700)
+            self.frags.append([c[0] + math.cos(a) * R, c[1] + math.sin(a) * R,
+                               math.cos(a) * sp, math.sin(a) * sp - 300, a, self.rng.uniform(-6, 6), 1.0])
+        d = self.X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-6
+        sp = np.array([self.rng.uniform(500, 1100) for _ in range(len(self.X))])
+        self.V = d / dist[:, None] * sp[:, None] + np.array([0, -350.0])
+        self.cool[:] = 99
+
+    def between(self, X):
+        """balls inside the closing wedge (between the blades, on the clash side)"""
+        d = X - self.c
+        ang = np.arctan2(d[:, 1], d[:, 0])
+        cdir = math.pi / 2 if self.dir < 0 else -math.pi / 2
+        diff = np.abs((ang - cdir + math.pi) % (2 * math.pi) - math.pi)
+        half = (self.ph if self.dir < 0 else math.pi - self.ph)
+        rho = np.hypot(d[:, 0], d[:, 1])
+        return (diff < half) & (rho > self.hub) & (rho < self.L + self.br)
+
+    def step(self, dt):
+        X, V, r, c = self.X, self.V, self.br, self.c
+        V[:, 1] += self.g * dt
+        X += V * dt
+        self.cool -= dt
+        self.shake = max(0.0, self.shake - dt * 4)
+        for s in self.shock:
+            s[2] += dt
+        self.shock = [s for s in self.shock if s[2] < 0.6]
+        self.parts = step_parts(self.parts, dt, 1300, 1.0)
+        if self.done_at is not None:
+            for f in self.frags:
+                f[3] += 1300 * dt
+                f[0] += f[2] * dt
+                f[1] += f[3] * dt
+                f[4] += f[5] * dt
+                f[6] -= dt * 0.6
+            self.frags = [f for f in self.frags if f[6] > 0]
+            return
+        # ---- blade motion
+        om = 0.0
+        if self.pause > 0:
+            self.pause -= dt
+        else:
+            om = self.omega() * self.dir
+            self.ph += om * dt
+            lim_lo, lim_hi = self.phmin, math.pi - self.phmin
+            if self.ph <= lim_lo or self.ph >= lim_hi:
+                self.ph = min(max(self.ph, lim_lo), lim_hi)
+                self.clash()
+                self.dir = -self.dir
+                self.pause = 0.22
+                om = 0.0
+                X, V = self.X, self.V
+        # trapped: inside the closing wedge when it is nearly shut
+        gap = self.ph if self.dir < 0 else math.pi - self.ph
+        if gap < 0.42:
+            self.trap |= self.between(X) & (self.cool <= 0)
+        else:
+            self.trap[:] = False
+        # ---- hub
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        m = dist < self.hub + r
+        if m.any():
+            nrm = d[m] / dist[m, None]
+            X[m] = c + nrm * (self.hub + r)
+            vn = (V[m] * nrm).sum(1)
+            V[m] -= (1.8 * np.minimum(vn, 0))[:, None] * nrm
+        # ---- blades (A turns with +om, B with -om)
+        aA, aB = self.angles()
+        for k, (a, w) in enumerate(((aA, om), (aB, -om))):
+            u = np.array([math.cos(a), math.sin(a)])
+            nv = np.array([-u[1], u[0]])
+            d = X - c
+            dn = d @ nv
+            al = d @ u
+            free = (self.cool > 0) | self.trap | (al <= 0) | (al > self.L + r)
+            self.side[free, k] = np.where(dn[free] >= 0, 1.0, -1.0)
+            new = self.side[:, k] == 0
+            self.side[new, k] = np.where(dn[new] >= 0, 1.0, -1.0)
+            s = self.side[:, k]
+            hw = self.half_w(al) + r
+            onb = (al > 0) & (al < self.L + r * 0.5)
+            hitm = (~free) & onb & ((np.abs(dn) < hw) | (np.sign(dn) != s))
+            if hitm.any():
+                idx = np.where(hitm)[0]
+                X[idx] += (s[idx] * hw[idx] - dn[idx])[:, None] * nv
+                vrod = w * al[idx]
+                vn = V[idx] @ nv - vrod
+                bad = vn * s[idx] < 0
+                j = idx[bad]
+                V[j] -= (1.6 * vn[bad])[:, None] * nv
+        # trapped balls are squeezed with the blades: damp them, keep them inside the wedge
+        if self.trap.any():
+            V[self.trap] *= 0.9
+        # ---- wall
+        d = X - c
+        dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
+        out = np.where(dist > self.R - r)[0]
+        if len(out):
+            nrm = d[out] / dist[out, None]
+            X[out] = c + nrm * (self.R - r)
+            vn = (V[out] * nrm).sum(1)
+            V[out] -= (1.85 * np.maximum(vn, 0))[:, None] * nrm
+            if len(out) and abs(vn[0]) > 350 and len(X) < 60:
+                self.audio.add(self.t, "bounce", self.sfx.note(6), 0.15, pan_of(X[out[0], 0]))
+        self.counter = len(self.X)
+
+    def clash(self):
+        cdir = math.pi / 2 if self.dir < 0 else -math.pi / 2
+        px = self.c[0] + math.cos(cdir) * self.L * 0.6
+        py = self.c[1] + math.sin(cdir) * self.L * 0.6
+        self.clashes += 1
+        self.shake = 1.0
+        self.shock.append([px, py, 0.0])
+        self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, 0)
+        for _ in range(3):
+            self.parts += burst_parts(self.rng, px + self.rng.uniform(-30, 30), py + self.rng.uniform(-60, 60),
+                                      (255, 240, 200), 6, (200, 600), 0)
+        idx = np.where(self.trap)[0]
+        self.trap[:] = False
+        room = self.target - len(self.X)
+        idx = idx[: max(0, room)]
+        self.last_gain = len(idx)
+        self.gain_t = self.t
+        self.gain_pos = (px, py)
+        if len(idx) == 0:
+            return
+        self.caught_total += len(idx)
+        out = -np.array([math.cos(cdir), math.sin(cdir)])   # towards the centre
+        tang = np.array([-out[1], out[0]])
+        n = len(idx)
+        sp = np.array([self.rng.uniform(450, 800) for _ in range(n)])[:, None]
+        spread = np.array([self.rng.uniform(0.2, 0.9) for _ in range(n)])[:, None]
+        v1 = (out + tang * spread) * sp
+        v2 = (out - tang * spread) * sp
+        self.V[idx] = v1
+        self.cool[idx] = 0.3
+        self.X = np.vstack([self.X, self.X[idx]])
+        self.V = np.vstack([self.V, v2])
+        self.cool = np.concatenate([self.cool, np.full(n, 0.3)])
+        self.hue = np.concatenate([self.hue, (self.hue[idx] + 0.37) % 1])
+        self.side = np.vstack([self.side, np.zeros((n, 2))])
+        self.side[idx] = 0
+        self.trap = np.concatenate([self.trap, np.zeros(n, bool)])
+        self.trail = [self.X.copy()]
+        self.pop = 1.0
+        k = int(math.log2(max(2, len(self.X))) * 1.4)
+        self.audio.add(self.t + 0.05, "double", self.sfx.note(k + 4), 0.7, 0)
+
+    def blade_poly(self, a, scale=1.0, teeth=True):
+        c = self.c
+        u = np.array([math.cos(a), math.sin(a)])
+        nv = np.array([-u[1], u[0]])
+        nt = 12
+        left, right = [], []
+        for i in range(nt * 2 + 1):
+            al = self.hub * 0.5 + (self.L - self.hub * 0.5) * i / (nt * 2)
+            w = float(self.half_w(al)) * scale
+            if teeth and i % 2 == 1 and i > 3:
+                w += 6
+            left.append(c + u * al + nv * w)
+            right.append(c + u * al - nv * w)
+        return [tuple(p) for p in left + right[::-1]]
+
+    def draw_blade(self, surf, a, bc):
+        c = self.c
+        u = np.array([math.cos(a), math.sin(a)])
+        nv = np.array([-u[1], u[0]])
+        pygame.draw.polygon(surf, scale_col(bc, 0.28), self.blade_poly(a))          # body
+        pygame.draw.polygon(surf, scale_col(bc, 0.55), self.blade_poly(a, 0.55, False))  # bevel
+        pygame.draw.polygon(surf, scale_col(bc, 0.9), self.blade_poly(a, 0.18, False))   # shine
+        pygame.draw.polygon(surf, bc, self.blade_poly(a), 3)
+        # heavy end cap at the tip (machine feel)
+        w = float(self.half_w(self.L)) + 10
+        p0 = c + u * (self.L - 22)
+        cap = [p0 + nv * w, p0 + nv * w + u * 20, p0 - nv * w + u * 20, p0 - nv * w]
+        pygame.draw.polygon(surf, scale_col(bc, 0.45), [tuple(p) for p in cap])
+        pygame.draw.polygon(surf, bc, [tuple(p) for p in cap], 3)
+        for f in (0.3, 0.48, 0.66, 0.84):  # bolts
+            al = self.L * f
+            for sgn in (-1, 1):
+                q = c + u * al + nv * sgn * float(self.half_w(al)) * 0.72
+                pygame.draw.circle(surf, (235, 235, 245), q, 3)
+
+    def draw(self, surf, font):
+        th = self.theme
+        c, R = self.c, self.R
+        if self.done_at is None:
+            sx = self.rng.uniform(-1, 1) * 10 * self.shake
+            col = th.grad(0.15)
+            cc = (c[0] + sx, c[1])
+            pygame.draw.circle(surf, col, cc, R + 5, 8)
+            pygame.draw.circle(surf, scale_col(col, 0.4), cc, R + 18, 2)
+            for k in range(72):  # dotted rim like a dial
+                a = k / 72 * 6.283
+                pygame.draw.circle(surf, scale_col(th.accent, 0.55), (cc[0] + math.cos(a) * (R + 12), cc[1] + math.sin(a) * (R + 12)), 2)
+            for s in self.shock:
+                rr = 30 + s[2] * 500
+                a = max(0.0, 1 - s[2] / 0.6)
+                pygame.draw.circle(surf, scale_col((255, 245, 220), a), (s[0], s[1]), rr, 5)
+            for k, a in enumerate(self.angles()):
+                bc = th.grad(0.3 + 0.5 * k) if not th.rainbow else hue_col(th.h0 + 0.45 * k, 0.6, 1)
+                self.draw_blade(surf, a, bc)
+            pygame.draw.circle(surf, scale_col(th.accent, 0.25), c, self.hub)
+            pygame.draw.circle(surf, th.accent, c, self.hub, 5)
+            for k in range(6):
+                a = k / 6 * 6.283 + self.ph
+                pygame.draw.line(surf, scale_col(th.accent, 0.7), c, (c[0] + math.cos(a) * self.hub * 0.8, c[1] + math.sin(a) * self.hub * 0.8), 3)
+            pygame.draw.circle(surf, (255, 255, 255), c, 9)
+        for f in self.frags:
+            x, y, vx, vy, a, av, life = f
+            dd = 24
+            pygame.draw.line(surf, scale_col(th.grad(0.15), min(1, life)), (x - math.cos(a + 1.57) * dd, y - math.sin(a + 1.57) * dd),
+                             (x + math.cos(a + 1.57) * dd, y + math.sin(a + 1.57) * dd), 8)
+        self.trail.append(self.X.copy())
+        nt = 5 if len(self.X) < 150 else 2
+        self.trail = [tr for tr in self.trail if len(tr) == len(self.X)][-nt:] or [self.X.copy()]
+        cols = [th.ball(self.hue[i], self.t) for i in range(len(self.X))]
+        draw_balls(surf, self.X, self.trail, cols, self.br, th.ball_style)
+        draw_parts(surf, self.parts, 4)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is None:
+            text(surf, font, self.question, 58, (255, 255, 255), (cx, 262))
+        else:
+            text(surf, font, self.win_msg, 84, self.theme.accent, (cx, 262))
+        s = int(96 * (1 + 0.25 * self.pop))
+        text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 170, 385))
+        text(surf, font, f"BALLS / {self.target}", 30, (170, 175, 200), (cx - 170, 455), shadow=False)
+        text(surf, font, f"{self.clashes}", 96, (200, 200, 215), (cx + 170, 385))
+        text(surf, font, "CLASHES", 30, (170, 175, 200), (cx + 170, 455), shadow=False)
+        age = self.t - self.gain_t
+        if self.done_at is None and age < 1.1:
+            a = int(255 * min(1, (1.1 - age) / 0.4))
+            msg = f"+{self.last_gain}" if self.last_gain else "MISSED!"
+            colr = self.theme.accent if self.last_gain else (255, 90, 90)
+            text(surf, font, msg, int(70 + 30 * max(0, 1 - age * 4)), colr,
+                 (self.gain_pos[0], self.gain_pos[1] - 40 - age * 60 + (0 if self.gain_pos[1] > 1075 else 140)), alpha=a)
+
+
+NEW_SCENES = {"clash": "ClashScene", "scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
               "battle": "BattleScene", "heart": "HeartScene", "laser": "LaserScene", "star": "StarScene"}
 
 
