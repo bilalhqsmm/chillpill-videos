@@ -1,0 +1,20 @@
+{
+  "mode": "climbboss",
+  "seed": 944985,
+  "duration": 67.72,
+  "fps": 60,
+  "finish": 63.72,
+  "palette": "candy",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "solid",
+  "sound": "kalimba / E minor-penta + pad",
+  "hook": "PURE SATISFACTION",
+  "question": "Will it break the BOSS at the top?",
+  "hint": "Every bounce = higher",
+  "win": "IT BROKE THROUGH!",
+  "remake": "python3 code/satisfy.py --mode climbboss --seed 944985 --n 333 --palette candy --fps 60 --crf 18 --question \"Will it break the BOSS at the top?\" --out g2-climbboss333.mp4"
+}

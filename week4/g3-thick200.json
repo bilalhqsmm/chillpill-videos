@@ -1,0 +1,20 @@
+{
+  "mode": "thick",
+  "seed": 965842,
+  "duration": 70.48,
+  "fps": 60,
+  "finish": 66.48,
+  "palette": "toxic",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "core",
+  "sound": "marimba / A major-penta + pad",
+  "hook": "TURN YOUR SOUND ON",
+  "question": "1 ball vs 200 thick bands",
+  "hint": "x2 zone = DOUBLE",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode thick --seed 965842 --n 200 --palette toxic --fps 60 --crf 18 --question \"1 ball vs 200 thick bands\" --out g3-thick200.mp4"
+}

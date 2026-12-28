@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 511555,
+  "duration": 67.6,
+  "fps": 60,
+  "finish": 63.6,
+  "palette": "aurora",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "solid",
+  "sound": "marimba / D in-sen + pad",
+  "hook": "THIS WILL CALM YOU",
+  "question": "1 ball vs 1000 strings",
+  "hint": "Every x2 = twice the power",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 511555 --n 1000 --palette aurora --fps 60 --crf 18 --question \"1 ball vs 1000 strings\" --out g1-strings1000.mp4"
+}
