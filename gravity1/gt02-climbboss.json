@@ -1,0 +1,20 @@
+{
+  "mode": "climbboss",
+  "seed": 113887,
+  "duration": 63.97,
+  "fps": 60,
+  "finish": 59.97,
+  "palette": "fireice",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "comet",
+  "sound": "kalimba / G minor-penta",
+  "hook": "SOMETHING WAITS UP THERE",
+  "question": "300 strings, then the BOSS",
+  "hint": "The top band is a BOSS",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode climbboss --seed 113887 --n 300 --palette fireice --fps 60 --crf 18 --question \"300 strings, then the BOSS\" --hint \"The top band is a BOSS\" --hook \"SOMETHING WAITS UP THERE\" --brand gravity --out gt02-climbboss.mp4"
+}

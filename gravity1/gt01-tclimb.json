@@ -1,0 +1,20 @@
+{
+  "mode": "tclimb",
+  "seed": 629290,
+  "duration": 67.98,
+  "fps": 60,
+  "finish": 63.98,
+  "palette": "rainbow",
+  "background": [
+    2,
+    6,
+    13
+  ],
+  "ball_style": "solid",
+  "sound": "glass / Eb minor-penta",
+  "hook": "WAIT FOR THE TOP",
+  "question": "Can 1 ball climb 444 strings?",
+  "hint": "Every bounce = higher",
+  "win": "IT TOUCHED THE TOP!",
+  "remake": "python3 code/satisfy.py --mode tclimb --seed 629290 --n 444 --palette rainbow --fps 60 --crf 18 --question \"Can 1 ball climb 444 strings?\" --hint \"Every bounce = higher\" --hook \"WAIT FOR THE TOP\" --brand gravity --out gt01-tclimb.mp4"
+}

@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 134472,
+  "duration": 63.08,
+  "fps": 60,
+  "finish": 59.08,
+  "palette": "citrus",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "solid",
+  "sound": "marimba / G major-penta",
+  "hook": "SOUND ON FOR THIS ONE",
+  "question": "1 ball vs 777 strings",
+  "hint": "x2 zone = DOUBLE",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 134472 --n 777 --palette citrus --fps 60 --crf 18 --question \"1 ball vs 777 strings\" --hint \"x2 zone = DOUBLE\" --hook \"SOUND ON FOR THIS ONE\" --brand gravity --out gt03-tstrings.mp4"
+}

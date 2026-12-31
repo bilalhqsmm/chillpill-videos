@@ -52,7 +52,9 @@ BAR_Y = 1622
 WM_Y = 1665
 
 MODES = ["strings", "climb", "rings", "grow", "bricks", "wave",
-         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands", "clash", "hammer", "tstrings", "tclimb", "boss", "climbboss", "thick", "race", "tbands", "press"]
+         "gears", "galton", "planets", "harp", "battle", "heart", "laser", "star", "scissor", "bands", "clash", "hammer", "tstrings", "tclimb", "boss", "climbboss", "thick", "race", "tbands", "press", "mega", "climbrace", "twin"]
+
+BRAND = "chillpill"   # --brand gravity: Gravity Teaser look (own backgrounds, frame, text, no Chill Pill logo)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(HERE, "..", "brand", "logo.png")
@@ -82,7 +84,23 @@ PALETTES = {
     "grape":   ((200, 120, 255), (60, 30, 200), (210, 160, 255)),
     "xmas":    ((255, 50, 70), (40, 225, 100), (255, 215, 90)),
     "rainbow": (None, None, (255, 230, 90)),
+    # Gravity Teaser set
+    "fireice":   ((255, 95, 40), (40, 170, 255), (255, 205, 120)),
+    "cyber":     ((255, 240, 40), (255, 30, 200), (90, 255, 245)),
+    "emerald":   ((190, 255, 90), (0, 170, 130), (240, 255, 150)),
+    "royal":     ((255, 205, 70), (110, 50, 255), (255, 225, 130)),
+    "peach":     ((255, 175, 120), (255, 80, 110), (255, 225, 190)),
+    "arctic":    ((225, 250, 255), (40, 130, 255), (170, 240, 255)),
+    "coral":     ((255, 120, 100), (0, 200, 190), (255, 200, 150)),
+    "plasma":    ((255, 60, 120), (90, 40, 255), (255, 140, 220)),
+    "citrus":    ((255, 235, 60), (70, 220, 60), (255, 250, 140)),
+    "newyear":   ((255, 245, 200), (255, 150, 20), (255, 225, 120)),
 }
+GT_BACKS = [((10, 6, 30), (2, 2, 8)), ((4, 14, 32), (2, 3, 9)), ((24, 5, 20), (5, 2, 8)), ((3, 20, 22), (2, 4, 8)),
+            ((22, 12, 4), (6, 3, 6)), ((14, 14, 22), (3, 3, 6))]
+GT_PATTERNS = ["stars", "grid", "dots", "rays"]
+GT_OUTRO = ["What should it break next?", "Did you guess it right?", "Which ball was yours?", "Could you look away?"]
+GT_FOLLOWS = ["Follow for the next challenge", "New ball challenge every day", "Next one is even harder"]
 BACKGROUNDS = [(4, 4, 9), (6, 3, 14), (2, 6, 13), (9, 4, 7), (3, 9, 9), (0, 0, 0), (8, 6, 3)]
 BALL_STYLES = ["core", "solid", "ring"]
 
@@ -94,6 +112,9 @@ HOOKS = [
     "BREATHE AND WATCH", "THIS WILL CALM YOU",
 ]
 QUESTIONS = {
+    "mega":    ["1 ball vs {n} strings", "Wait for the MEGA ball"],
+    "climbrace": ["Red or Blue: who climbs faster?", "Pick your ball: Red or Blue?"],
+    "twin":    ["Top or bottom: which clears first?"],
     "press":   ["Will it reach {n}?", "Caught in the clap = 2x", "Can 1 ball become {n}?"],
     "tstrings": ["Can they snap all {n} strings?", "1 ball vs {n} strings", "Will all {n} strings break?"],
     "tclimb":  ["Can it touch the top?", "Can 1 ball climb {n} strings?", "Will it reach the top?"],
@@ -129,6 +150,9 @@ QUESTIONS = {
     "star":    ["1 ball vs a neon star", "Can they cut the whole star?", "How many pieces?"],
 }
 HINTS = {
+    "mega":    ["A MEGA ball is coming", "x2 zone = DOUBLE"],
+    "climbrace": ["Every bounce = higher", "Floor x2 = DOUBLE"],
+    "twin":    ["Zero gravity. Side x2 = DOUBLE"],
     "press":   ["Caught in the clap = 2X", "Squeezed = DOUBLE", "Sound on"],
     "tstrings": ["Touch the x2 zone = DOUBLE", "x2 zone = 2 balls", "Every x2 = twice the power"],
     "tclimb":  ["Every bounce = higher", "Floor x2 = DOUBLE", "Each bounce gains height"],
@@ -157,6 +181,9 @@ HINTS = {
     "star":    ["Every few seconds +1 ball", "The ball cuts the star", "Cut every piece"],
 }
 WINS = {
+    "mega":    ["ALL SNAPPED!", "CLEAN SWEEP!"],
+    "climbrace": ["RED WINS!"],
+    "twin":    ["ALL CLEAR!"],
     "press":   ["1000 REACHED!", "IT MADE IT!", "THE CIRCLE BURST!"],
     "tstrings": ["ALL SNAPPED!", "CLEAN SWEEP!", "ALL GONE!"],
     "tclimb":  ["IT TOUCHED THE TOP!", "TOP REACHED!", "IT MADE IT!"],
@@ -243,6 +270,37 @@ class Theme:
         self.span = r.uniform(0.6, 0.95)
         if r.random() < 0.5 and not self.rainbow:
             self.a, self.b = self.b, self.a
+
+    def backdrop(self, seed):
+        """Gravity Teaser: static gradient + faint pattern behind everything"""
+        r = random.Random(f"back-{seed}")
+        top, bot = r.choice(GT_BACKS)
+        pat = r.choice(GT_PATTERNS)
+        s = pygame.Surface((W, H))
+        for y in range(H):
+            pygame.draw.line(s, lerp_col(top, bot, abs(y / H - 0.12) ** 0.8), (0, y), (W, y))
+        ink = lerp_col(top, self.accent, 0.13)
+        if pat == "stars":
+            for _ in range(170):
+                f = r.uniform(0.15, 0.5)
+                pygame.draw.circle(s, scale_col(lerp_col(self.accent, (255, 255, 255), 0.6), f),
+                                   (r.randint(0, W), r.randint(0, H)), r.choice([1, 1, 2, 2, 3]))
+        elif pat == "grid":
+            for x in range(0, W + 1, 90):
+                pygame.draw.line(s, ink, (x, 0), (x, H), 1)
+            for y in range(0, H + 1, 90):
+                pygame.draw.line(s, ink, (0, y), (W, y), 1)
+        elif pat == "dots":
+            for y in range(30, H, 60):
+                for x in range(30 + (y // 60 % 2) * 30, W, 60):
+                    pygame.draw.circle(s, ink, (x, y), 3)
+        else:
+            for k in range(24):
+                a = k * math.pi / 12
+                pygame.draw.polygon(s, lerp_col(top, self.accent, 0.022),
+                                    [(W / 2, 980), (W / 2 + 2200 * math.cos(a), 980 + 2200 * math.sin(a)),
+                                     (W / 2 + 2200 * math.cos(a + 0.13), 980 + 2200 * math.sin(a + 0.13))])
+        return s
 
     def grad(self, t):
         """palette colour at position t (0..1)"""
@@ -571,7 +629,13 @@ class Ropes:
             if age >= self.LIFE:
                 continue
             f = 1.0 if age < self.LIFE - 1.2 else (self.LIFE - age) / 1.2
-            pygame.draw.lines(surf, scale_col(col, f), False, self.P[s:s + n].tolist(), width)
+            if BRAND == "gravity":  # thin out instead of turning black over the strings
+                f, width_ = max(f, 0.4), max(1, int(round(width * f)))
+                if f <= 0.4 and int(age * 30) % 2:
+                    continue
+            else:
+                width_ = width
+            pygame.draw.lines(surf, scale_col(col, f), False, self.P[s:s + n].tolist(), width_)
 
 
 # --------------------------------------------------------------------------- helpers
@@ -594,7 +658,11 @@ def text(surf, font, s, size, col, center, alpha=255, shadow=True, max_w=990):
 
 
 def draw_ball(surf, pos, r, col, style):
-    if style == "ring":
+    if style == "comet":
+        pygame.draw.circle(surf, scale_col(col, 0.45), pos, int(r * 1.3))
+        pygame.draw.circle(surf, lerp_col(col, (255, 255, 255), 0.25), pos, r)
+        pygame.draw.circle(surf, (255, 255, 255), pos, max(1, int(r * 0.7)))
+    elif style == "ring":
         pygame.draw.circle(surf, col, pos, r)
         pygame.draw.circle(surf, scale_col(col, 0.25), pos, max(1, int(r * 0.62)))
         pygame.draw.circle(surf, (255, 255, 255), pos, max(1, int(r * 0.22)))
@@ -616,6 +684,14 @@ def draw_balls(surf, balls, trail, cols, r, style):
             pygame.draw.circle(surf, scale_col(cols[i], f), tr[i], rr)
     for i in range(n):
         draw_ball(surf, balls[i, :2], r, cols[i], style)
+
+
+def string_shade(y):
+    """brightness of a waiting string; Gravity Teaser gets visible threads even when packed tight"""
+    if BRAND != "gravity":
+        return 0.4
+    k = int(y) % 6
+    return (0.5, 0.42, 0.26, 0.1, 0.1, 0.26)[k]
 
 
 def pan_of(x):
@@ -649,6 +725,11 @@ class Scene:
         self.hint = tr.choice(HINTS[self.mode])
         self.win_msg = tr.choice(WINS[self.mode])
         self.follow = tr.choice(FOLLOWS)
+        if BRAND == "gravity":
+            self.follow = tr.choice(GT_FOLLOWS)
+            self.outro_q = tr.choice(GT_OUTRO[:2])
+            if "PILL" in self.hook:
+                self.hook = "WAIT FOR THE END"
 
     # subclasses: step(dt), draw(surf, font), draw_ui(surf, font), finished(), progress()
     def run_frame(self):
@@ -677,6 +758,15 @@ class Scene:
         return 255
 
     # ---- shared overlays
+    def draw_frame(self, surf):
+        x0, x1, y0, y1 = self.x0, self.x1, self.y0, self.y1
+        if BRAND != "gravity":
+            pygame.draw.rect(surf, (55, 60, 80), (x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6), 3, border_radius=6)
+            return
+        c = scale_col(self.theme.grad(0.5), 0.75)
+        pygame.draw.rect(surf, scale_col(c, 0.4), (x0 - 11, y0 - 11, x1 - x0 + 22, y1 - y0 + 22), 3, border_radius=16)
+        pygame.draw.rect(surf, c, (x0 - 5, y0 - 5, x1 - x0 + 10, y1 - y0 + 10), 5, border_radius=10)
+
     def draw_veil(self, surf):
         if self.done_at is None:
             return
@@ -720,7 +810,11 @@ class Scene:
             a = (t - self.done_at - 1.4) / 0.8
             if a > 0:
                 a = min(1.0, a)
-                if logo is not None:
+                if BRAND == "gravity":
+                    s = 1 + 0.03 * math.sin((t - self.done_at) * 4)
+                    text(surf, font, self.outro_q, int(66 * s), self.theme.accent, (cx, 900), alpha=int(255 * a))
+                    text(surf, font, "COMMENT BELOW", 40, (225, 230, 245), (cx, 985), alpha=int(255 * a))
+                elif logo is not None:
                     lg = logo.copy()
                     lg.set_alpha(int(255 * a))
                     s = 1 + 0.04 * math.sin((t - self.done_at) * 3)
@@ -900,12 +994,12 @@ class StringsScene(Scene):
                 surf.blit(fill, (x0, y0))
         for i in range(self.cur, self.nstr):
             y = self.sy[i]
-            pygame.draw.line(surf, scale_col(self.scol[i], 0.4), (x0, y), (x1, y), 1)
+            pygame.draw.line(surf, scale_col(self.scol[i], string_shade(y)), (x0, y), (x1, y), 1)
         if self.cur < self.nstr:
             y = self.sy[self.cur]
             pygame.draw.line(surf, self.scol[self.cur], (x0, y), (x1, y), 3)
         self.ropes.draw(surf, 3)
-        pygame.draw.rect(surf, (55, 60, 80), (x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6), 3, border_radius=6)
+        self.draw_frame(surf)
         zx0, zx1 = self.zone_x()
         zy = y0 - 2 if not self.climb else y1 + 2
         zc = self.theme.accent
@@ -931,7 +1025,7 @@ class StringsScene(Scene):
         text(surf, font, f"{self.counter}", s, (255, 255, 255), (cx - 150, self.c_y))
         text(surf, font, "BALLS", 30, (170, 175, 200), (cx - 150, self.l_y), shadow=False)
         text(surf, font, f"{self.left()}", 96, (255, 255, 255), (cx + 150, self.c_y))
-        text(surf, font, "STRINGS LEFT", 30, (170, 175, 200), (cx + 150, self.l_y), shadow=False)
+        text(surf, font, "BANDS LEFT" if self.mode == "thick" and BRAND == "gravity" else "STRINGS LEFT", 30, (170, 175, 200), (cx + 150, self.l_y), shadow=False)
 
 
 # --------------------------------------------------------------------------- rings
@@ -4332,11 +4426,12 @@ class BoxScene(StringsScene):
     hook_y = 132
 
     def __init__(self, seed, theme, sfx, n=None, variant="tstrings"):
-        climb = variant in ("tclimb", "climbboss")
+        climb = variant in ("tclimb", "climbboss", "climbrace")
         r0 = random.Random(f"box-{seed}")
         if n is None:
             n = {"tstrings": r0.randint(560, 680), "tclimb": r0.randint(340, 400), "boss": r0.randint(430, 500),
-                 "climbboss": r0.randint(260, 300), "thick": r0.randint(150, 180), "race": r0.randint(520, 600)}[variant]
+                 "climbboss": r0.randint(260, 300), "thick": r0.randint(150, 180), "race": r0.randint(520, 600),
+                 "mega": 1000, "climbrace": r0.randint(340, 400), "twin": 800}[variant]
         super().__init__(seed, theme, sfx, climb=climb, nstr=n, y0=410)
         self.variant = variant
         self.mode = variant
@@ -4350,7 +4445,8 @@ class BoxScene(StringsScene):
         if variant == "thick":
             self.shp = np.array([r.choice([1, 2, 2, 3, 3]) for _ in range(n)])
         self.shp0 = self.shp.copy()
-        self.race = variant == "race"
+        self.race = variant in ("race", "climbrace")
+        self.mega = None
         if self.race:
             B = self.balls[0].copy()
             B2 = B.copy()
@@ -4401,8 +4497,41 @@ class BoxScene(StringsScene):
         self.snap(i, x, vy)
         self.cur += 1
 
+    def step_mega(self, dt):
+        """at 45% a huge ball drops in and cuts a stack of strings on every hit"""
+        if self.mega is None:
+            if self.cur < 0.45 * self.nstr:
+                return
+            self.mega = [(self.x0 + self.x1) / 2, self.y0 + 80, 420.0, 300.0]
+            self.mega_t = self.t
+            self.mtrail = []
+            self.flash = 1.0
+            self.audio.add(self.t, "bang", self.sfx.note(0), 1.0, 0)
+        m, r = self.mega, 62
+        m[3] += self.g * dt
+        m[0] += m[2] * dt
+        m[1] += m[3] * dt
+        if m[0] < self.x0 + r or m[0] > self.x1 - r:
+            m[0] = min(max(m[0], self.x0 + r), self.x1 - r)
+            m[2] = -m[2]
+            self.audio.add(self.t, "bounce", self.sfx.note(2), 0.3, pan_of(m[0]))
+        floor = self.sy[self.cur] if self.cur < self.nstr else self.y1
+        if m[3] > 0 and m[1] + r >= floor:
+            m[1] = floor - r
+            if self.cur < self.nstr:
+                for _ in range(max(3, self.nstr // 90)):
+                    if self.cur < self.nstr:
+                        self.snap(self.cur, m[0], m[3])
+                        self.cur += 1
+                self.audio.add(self.t, "hit", self.sfx.note(0), 0.8, pan_of(m[0]))
+                m[3] = -math.sqrt(2 * self.g * max(m[1] - self.y0 - r, 1)) * 0.97
+            else:
+                m[3] = -abs(m[3]) * 0.8
+
     def step(self, dt):
         super().step(dt)
+        if self.variant == "mega":
+            self.step_mega(dt)
         self.sflash = np.maximum(0, self.sflash - dt * 6) if self.t % 0.05 < dt else self.sflash
 
     def draw(self, surf, font):
@@ -4414,6 +4543,14 @@ class BoxScene(StringsScene):
                     y = self.sy[i]
                     pygame.draw.line(surf, scale_col(self.scol[i], 0.3 + 0.15 * hp), (x0, y), (x1, y), 1 + hp)
         super().draw(surf, font)
+        if self.mega is not None:
+            m = self.mega
+            c = self.theme.accent
+            self.mtrail = (self.mtrail + [(m[0], m[1])])[-8:]
+            for k, p in enumerate(self.mtrail[:-1]):
+                pygame.draw.circle(surf, scale_col(c, 0.07 * (k + 1)), p, int(62 * (0.5 + 0.06 * k)))
+            draw_ball(surf, (m[0], m[1]), 62, c, "solid")
+            text(surf, font, "MEGA", 34, (20, 16, 30), (m[0], m[1]), shadow=False)
         if self.boss and self.cur < self.nstr:
             i = self.nstr - 1
             y = self.sy[i]
@@ -4442,6 +4579,11 @@ class BoxScene(StringsScene):
                 text(surf, font, ["RED", "BLUE"][k] + " SNAPS", 30, (170, 175, 200), (sx, self.l_y), shadow=False)
             text(surf, font, "VS", 44, (200, 200, 215), (cx, self.c_y))
             return
+        if self.mega is not None and self.done_at is None and self.t - self.mega_t < 3:
+            q, self.question = self.question, "MEGA BALL DROPPED!"
+            super().draw_ui(surf, font)
+            self.question = q
+            return
         if self.boss and self.cur >= self.nstr - 1 and self.done_at is None:
             text(surf, font, "FINAL BOSS BAND!", 60, self.theme.accent, (cx, self.q_y))
             s = int(96 * (1 + 0.25 * self.pop))
@@ -4453,7 +4595,119 @@ class BoxScene(StringsScene):
         super().draw_ui(surf, font)
 
 
-BOX_VARIANTS = ("tstrings", "tclimb", "boss", "climbboss", "thick", "race")
+class TwinScene(BoxScene):
+    """Zero gravity: strings above AND below. Balls fly between the two walls of strings;
+    x2 zones slide on the side walls. Which side clears first?"""
+
+    def __init__(self, seed, theme, sfx, n=None):
+        super().__init__(seed, theme, sfx, n=n, variant="twin")
+        r = self.rng
+        h = self.nstr // 2
+        self.nstr = 2 * h
+        mid = (self.y0 + self.y1) / 2
+        self.lines = [np.linspace(mid - 150, self.y0 + 8, h), np.linspace(mid + 150, self.y1 - 8, h)]
+        self.cols = [[theme.grad(0.45 * (1 - i / h)) for i in range(h)], [theme.grad(0.55 + 0.45 * i / h) for i in range(h)]]
+        self.c = [0, 0]
+        self.h = h
+        self.speed = r.uniform(840, 920)
+        a = r.uniform(0.5, 0.9)
+        self.balls = np.array([[(self.x0 + self.x1) / 2, mid, self.speed * math.sin(a), self.speed * math.cos(a) * r.choice([-1, 1])]])
+        self.trail = [self.balls[:, :2].copy()]
+        self.zh = r.randint(62, 78)
+        self.first = None
+
+    def finished(self):
+        return min(self.c) >= self.h
+
+    def edge(self, k):
+        c = self.c[k]
+        return self.lines[k][c] if c < self.h else (self.y0 if k == 0 else self.y1)
+
+    def zones(self):
+        mid, amp = (self.y0 + self.y1) / 2, 130 + 250 * self.progress()
+        a = self.t * self.zone_speed * 1.4 + self.zone_phase
+        return mid + amp * math.sin(a), mid + amp * math.sin(a + 2.2)
+
+    def step(self, dt):
+        B, r = self.balls, self.br
+        B[:, 0] += B[:, 2] * dt
+        B[:, 1] += B[:, 3] * dt
+        z = self.zones()
+        splits = []
+        for side, m in ((0, B[:, 0] < self.x0 + r), (1, B[:, 0] > self.x1 - r)):
+            for i in np.where(m)[0]:
+                B[i, 0] = self.x0 + r if side == 0 else self.x1 - r
+                B[i, 2] = abs(B[i, 2]) * (1 if side == 0 else -1)
+                if abs(B[i, 1] - z[side]) < self.zh / 2:
+                    splits.append(i)
+                elif self.rng.random() < 0.5:
+                    self.audio.add(self.t, "bounce", self.sfx.note(8), 0.2, pan_of(B[i, 0]))
+        for k, sg in ((0, -1), (1, 1)):
+            for i in np.where((B[:, 3] * sg > 0) & ((B[:, 1] + sg * r - self.edge(k)) * sg >= 0))[0]:
+                e = self.edge(k)
+                if (B[i, 1] + sg * r - e) * sg < 0:   # the edge moved away: next ball needs to fly on
+                    continue
+                if self.c[k] < self.h:
+                    j = self.c[k]
+                    x = min(max(B[i, 0], self.x0 + 20), self.x1 - 20)
+                    col = self.cols[k][j]
+                    self.ropes.add(self.x0, x, e, col, sg * 700)
+                    self.ropes.add(self.x1, x, e, col, sg * 700)
+                    q = int(j / self.h * self.steps)
+                    self.audio.add(self.t, "snap", self.sfx.note(q if k == 0 else self.steps - q), 0.8, pan_of(x))
+                    self.c[k] += 1
+                    self.cur = sum(self.c)
+                    if self.c[k] == self.h and self.first is None:
+                        self.first = k
+                        self.flash = 0.8
+                        self.audio.add(self.t, "bang", self.sfx.note(2), 0.8, 0)
+                B[i, 1] = e - sg * r
+                a = math.atan2(B[i, 2], abs(B[i, 3])) + self.rng.uniform(-0.18, 0.18)
+                a = math.copysign(min(max(abs(a), 0.35), 1.0), a)
+                B[i, 2], B[i, 3] = self.speed * math.sin(a), -sg * self.speed * math.cos(a)
+        for i in splits:
+            if len(self.balls) < 256:
+                b = self.balls[i].copy()
+                b[3] = -b[3]
+                self.balls = np.vstack([self.balls, b])
+                self.bhue = np.append(self.bhue, (self.bhue[i] + 0.37) % 1)
+                self.trail = [np.vstack([tr, tr[i:i + 1]]) for tr in self.trail]
+                self.zone_hits += 1
+        if splits:
+            self.counter = len(self.balls)
+            self.pop = 1.0
+            self.audio.add(self.t, "double", self.sfx.note(10) * (1 + 0.06 * min(self.zone_hits, 12)), 0.65, 0)
+        self.ropes.step(dt)
+
+    def draw(self, surf, font):
+        x0, x1 = self.x0, self.x1
+        for k in (0, 1):
+            for i in range(self.c[k], self.h):
+                y = self.lines[k][i]
+                top = i == self.c[k]
+                pygame.draw.line(surf, scale_col(self.cols[k][i], 1 if top else string_shade(y)), (x0, y), (x1, y), 3 if top else 1)
+        self.ropes.draw(surf, 3)
+        self.draw_frame(surf)
+        acc = self.theme.accent
+        for zy, x, s in zip(self.zones(), (x0 - 2, x1 + 2), (1, -1)):
+            pygame.draw.line(surf, acc, (x, zy - self.zh / 2), (x, zy + self.zh / 2), 10)
+            text(surf, font, "x2", 38, acc, (x + s * 38, zy), shadow=False)
+        self.trail = (self.trail + [self.balls[:, :2].copy()])[-(7 if len(self.balls) < 120 else 3):]
+        draw_balls(surf, self.balls, self.trail, self.ball_colors(), self.br, self.theme.ball_style)
+
+    def draw_ui(self, surf, font):
+        cx = W // 2
+        if self.done_at is not None:
+            text(surf, font, ["TOP", "BOTTOM"][self.first] + " CLEARED FIRST!", 74, self.theme.accent, (cx, self.q_y))
+        else:
+            text(surf, font, self.question, 54, (255, 255, 255), (cx, self.q_y))
+        for x, v, l, c in ((cx - 290, self.h - self.c[0], "TOP LEFT", self.cols[0][0]), (cx, self.counter, "BALLS", (255, 255, 255)),
+                           (cx + 290, self.h - self.c[1], "BOTTOM LEFT", self.cols[1][-1])):
+            text(surf, font, f"{v}", int(90 * (1 + (0.25 * self.pop if x == cx else 0))), c, (x, self.c_y))
+            text(surf, font, l, 30, (170, 175, 200), (x, self.l_y), shadow=False)
+
+
+BOX_VARIANTS = ("mega", "climbrace", "tstrings", "tclimb", "boss", "climbboss", "thick", "race")
 NEW_SCENES = {"press": "PressScene", "hammer": "HammerScene", "clash": "ClashScene", "scissor": "ScissorScene", "bands": "BandsScene", "gears": "GearsScene", "galton": "GaltonScene", "planets": "PlanetsScene", "harp": "HarpScene",
               "battle": "BattleScene", "heart": "HeartScene", "laser": "LaserScene", "star": "StarScene"}
 
@@ -4461,6 +4715,11 @@ NEW_SCENES = {"press": "PressScene", "hammer": "HammerScene", "clash": "ClashSce
 def make_scene(mode, seed, palette=None, instrument=None, scale=None, n=None):
     theme = Theme(seed, palette)
     sfx = SoundStyle(seed, instrument, scale)
+    if BRAND == "gravity":
+        r = random.Random(f"gt-{seed}")
+        theme.ball_style = r.choice(["comet", "comet", "solid", "core"])
+    if mode == "twin":
+        return TwinScene(seed, theme, sfx, n=n)
     if mode in BOX_VARIANTS:
         return BoxScene(seed, theme, sfx, n=n, variant=mode)
     if mode == "tbands":
@@ -4496,7 +4755,9 @@ def good_ending(mode, sc):
     """extra checks so the ending is worth waiting for"""
     if mode == "battle":  # a clear winner, and the lead changed at least once
         return abs(sc.pct() - 0.5) >= 0.05
-    if mode == "race":   # close but clear winner
+    if mode == "twin":  # decided late: the second side falls well after the first ball-boom, but close
+        return sc.first is not None
+    if mode in ("race", "climbrace"):   # close but clear winner
         a, b = sc.score
         return 0.04 <= abs(a - b) / max(1, a + b) <= 0.3
     if mode in ("boss", "climbboss"):  # the boss fight lasts a few seconds
@@ -4562,10 +4823,13 @@ def render(sc, out_path, watermark=None, preset="medium"):
                            "-preset", preset, "-crf", str(CRF), "-profile:v", "high", "-pix_fmt", "yuv420p", vid],
                           stdin=subprocess.PIPE)
     frame = 0
+    back = sc.theme.backdrop(sc.seed) if BRAND == "gravity" else None
     while not sc.over():
         sc.run_frame()
         surf = pygame.Surface((W, H))
         surf.fill(sc.theme.bg)
+        if back is not None:
+            surf.blit(back, (0, 0))
         sc.draw(surf, font)
         surf = bloom(surf)
         sc.draw_veil(surf)
@@ -4604,6 +4868,8 @@ def main():
     ap.add_argument("--preset", default="medium", help="x264 preset (ultrafast for quick tests)")
     ap.add_argument("--n", type=int, help="main count: strings, balls, ring size... (mode specific)")
     ap.add_argument("--question", help="force the on-screen question")
+    ap.add_argument("--hook", help="force the opening hook")
+    ap.add_argument("--brand", default="chillpill", choices=["chillpill", "gravity"])
     ap.add_argument("--hint", help="force the rule hint")
     ap.add_argument("--fps", type=int, default=30, choices=[30, 60], help="60 = smoother motion (2x render time)")
     ap.add_argument("--crf", type=int, default=19, help="x264 quality (lower = sharper, bigger file)")
@@ -4617,7 +4883,10 @@ def main():
         return
     if not a.out:
         ap.error("--out is required")
-    global FPS, SUB, CRF
+    global FPS, SUB, CRF, BRAND
+    BRAND = a.brand
+    if BRAND == "gravity" and a.watermark == "Chill Pill":
+        a.watermark = "Gravity Teaser"
     CRF = a.crf
     if a.fps == 60:  # same physics step (1/120 s), twice the frames
         FPS, SUB = 60, 2
@@ -4632,6 +4901,8 @@ def main():
         sc.question = a.question
     if a.hint:
         sc.hint = a.hint
+    if a.hook:
+        sc.hook = a.hook
     dur = render(sc, a.out, a.watermark or None, a.preset)
     meta = {
         "mode": mode, "seed": seed, "duration": round(dur, 2), "fps": FPS,
@@ -4643,7 +4914,8 @@ def main():
                   + (f" --palette {a.palette}" if a.palette else "")
                   + (f" --fps {a.fps}" if a.fps != 30 else "") + (f" --crf {a.crf}" if a.crf != 19 else "")
                   + (f' --question "{a.question}"' if a.question else "")
-                  + (f' --hint "{a.hint}"' if a.hint else "") + f" --out {os.path.basename(a.out)}",
+                  + (f' --hint "{a.hint}"' if a.hint else "") + (f' --hook "{a.hook}"' if a.hook else "") + (f" --brand {a.brand}" if a.brand != "chillpill" else "")
+                  + f" --out {os.path.basename(a.out)}",
     }
     meta_path = a.meta or os.path.splitext(a.out)[0] + ".json"
     with open(meta_path, "w") as f:

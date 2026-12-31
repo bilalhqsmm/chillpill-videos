@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 929993,
+  "duration": 66.55,
+  "fps": 60,
+  "finish": 62.55,
+  "palette": "newyear",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "bell / F lydian + pad",
+  "hook": "HAPPY NEW YEAR 2027",
+  "question": "1 ball vs 2027 strings",
+  "hint": "x2 zone = DOUBLE",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 929993 --n 2027 --palette newyear --fps 60 --crf 18 --question \"1 ball vs 2027 strings\" --hint \"x2 zone = DOUBLE\" --hook \"HAPPY NEW YEAR 2027\" --brand gravity --out gt04-tstrings.mp4"
+}
