@@ -1,0 +1,20 @@
+{
+  "mode": "climbboss",
+  "seed": 626742,
+  "duration": 65.8,
+  "fps": 60,
+  "finish": 61.8,
+  "palette": "mint",
+  "background": [
+    8,
+    6,
+    3
+  ],
+  "ball_style": "core",
+  "sound": "glass / Eb lydian + pad",
+  "hook": "THE HARDEST CLIMB YET",
+  "question": "400 strings, then the BOSS",
+  "hint": "Every bounce = higher",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode climbboss --seed 626742 --n 400 --palette mint --fps 60 --crf 18 --question \"400 strings, then the BOSS\" --hint \"Every bounce = higher\" --hook \"THE HARDEST CLIMB YET\" --brand gravity --out gt17-climbboss.mp4"
+}
