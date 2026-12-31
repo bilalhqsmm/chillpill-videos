@@ -1,0 +1,20 @@
+{
+  "mode": "mega",
+  "seed": 2946,
+  "duration": 71.48,
+  "fps": 60,
+  "finish": 67.48,
+  "palette": "cyber",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "comet",
+  "sound": "kalimba / G minor-penta + pad",
+  "hook": "WAIT FOR THE MEGA BALL",
+  "question": "1 ball vs 1111 strings",
+  "hint": "A MEGA ball is coming",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode mega --seed 2946 --n 1111 --palette cyber --fps 60 --crf 18 --question \"1 ball vs 1111 strings\" --hint \"A MEGA ball is coming\" --hook \"WAIT FOR THE MEGA BALL\" --brand gravity --out gt07-mega.mp4"
+}

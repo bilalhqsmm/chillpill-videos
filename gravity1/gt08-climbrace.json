@@ -1,0 +1,20 @@
+{
+  "mode": "climbrace",
+  "seed": 22282,
+  "duration": 65.75,
+  "fps": 60,
+  "finish": 61.75,
+  "palette": "coral",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "comet",
+  "sound": "pluck / G major-penta + pad",
+  "hook": "PICK YOUR BALL NOW",
+  "question": "Red or Blue: who climbs faster?",
+  "hint": "Every snap = 1 point",
+  "win": "RED WINS!",
+  "remake": "python3 code/satisfy.py --mode climbrace --seed 22282 --n 380 --palette coral --fps 60 --crf 18 --question \"Red or Blue: who climbs faster?\" --hint \"Every snap = 1 point\" --hook \"PICK YOUR BALL NOW\" --brand gravity --out gt08-climbrace.mp4"
+}

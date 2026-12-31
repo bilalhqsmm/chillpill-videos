@@ -1,0 +1,20 @@
+{
+  "mode": "thick",
+  "seed": 520137,
+  "duration": 69.33,
+  "fps": 60,
+  "finish": 65.33,
+  "palette": "peach",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "marimba / Bb hirajoshi + pad",
+  "hook": "THESE DON'T SNAP EASILY",
+  "question": "1 ball vs 220 thick bands",
+  "hint": "Bright bands need 3 hits",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode thick --seed 520137 --n 220 --palette peach --fps 60 --crf 18 --question \"1 ball vs 220 thick bands\" --hint \"Bright bands need 3 hits\" --hook \"THESE DON'T SNAP EASILY\" --brand gravity --out gt06-thick.mp4"
+}

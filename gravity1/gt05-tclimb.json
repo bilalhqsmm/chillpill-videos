@@ -1,0 +1,20 @@
+{
+  "mode": "tclimb",
+  "seed": 769082,
+  "duration": 68.37,
+  "fps": 60,
+  "finish": 64.37,
+  "palette": "arctic",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "core",
+  "sound": "pluck / G in-sen + pad",
+  "hook": "365 DAYS. 365 STRINGS.",
+  "question": "Can it climb all 365?",
+  "hint": "1 string for every day of 2027",
+  "win": "TOP REACHED!",
+  "remake": "python3 code/satisfy.py --mode tclimb --seed 769082 --n 365 --palette arctic --fps 60 --crf 18 --question \"Can it climb all 365?\" --hint \"1 string for every day of 2027\" --hook \"365 DAYS. 365 STRINGS.\" --brand gravity --out gt05-tclimb.mp4"
+}
