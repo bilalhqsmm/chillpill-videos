@@ -3396,7 +3396,7 @@ class BandsScene(Scene):
                 p2 = [(x, y + off) for x, y in pts]
                 pygame.draw.lines(surf, scale_col(col, f), False, p2, 3)
         self.ropes.draw(surf, 4)
-        pygame.draw.rect(surf, (55, 60, 80), (x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6), 3, border_radius=6)
+        self.draw_frame(surf)
         b = self.b
         col = self.theme.ball(self.hue, self.t)
         self.trail.append((b[0], b[1]))
