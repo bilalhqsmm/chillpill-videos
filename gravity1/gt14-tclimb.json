@@ -1,0 +1,20 @@
+{
+  "mode": "tclimb",
+  "seed": 944584,
+  "duration": 65.77,
+  "fps": 60,
+  "finish": 61.77,
+  "palette": "sunset",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "kalimba / Bb major-penta + pad",
+  "hook": "DOES IT REACH THE TOP?",
+  "question": "Can 1 ball climb 500 strings?",
+  "hint": "Every bounce = higher",
+  "win": "IT MADE IT!",
+  "remake": "python3 code/satisfy.py --mode tclimb --seed 944584 --n 500 --palette sunset --fps 60 --crf 18 --question \"Can 1 ball climb 500 strings?\" --hint \"Every bounce = higher\" --hook \"DOES IT REACH THE TOP?\" --brand gravity --out gt14-tclimb.mp4"
+}

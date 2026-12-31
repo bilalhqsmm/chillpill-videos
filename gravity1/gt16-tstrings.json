@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 411010,
+  "duration": 67.08,
+  "fps": 60,
+  "finish": 63.08,
+  "palette": "candy",
+  "background": [
+    4,
+    4,
+    9
+  ],
+  "ball_style": "comet",
+  "sound": "pluck / Bb major-penta + pad",
+  "hook": "WHICH ONE SNAPS LAST?",
+  "question": "1 ball vs 999 strings",
+  "hint": "x2 zone = DOUBLE",
+  "win": "ALL SNAPPED!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 411010 --n 999 --palette candy --fps 60 --crf 18 --question \"1 ball vs 999 strings\" --hint \"x2 zone = DOUBLE\" --hook \"WHICH ONE SNAPS LAST?\" --brand gravity --out gt16-tstrings.mp4"
+}
