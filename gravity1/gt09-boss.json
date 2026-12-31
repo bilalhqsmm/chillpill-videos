@@ -1,0 +1,20 @@
+{
+  "mode": "boss",
+  "seed": 7302,
+  "duration": 62.75,
+  "fps": 60,
+  "finish": 58.75,
+  "palette": "plasma",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "comet",
+  "sound": "soft / G minor-penta + pad",
+  "hook": "THE LAST ONE FIGHTS BACK",
+  "question": "560 strings + 1 BOSS band",
+  "hint": "Save power for the BOSS",
+  "win": "VICTORY!",
+  "remake": "python3 code/satisfy.py --mode boss --seed 7302 --n 560 --palette plasma --fps 60 --crf 18 --question \"560 strings + 1 BOSS band\" --hint \"Save power for the BOSS\" --hook \"THE LAST ONE FIGHTS BACK\" --brand gravity --out gt09-boss.mp4"
+}

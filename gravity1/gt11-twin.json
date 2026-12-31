@@ -1,0 +1,20 @@
+{
+  "mode": "twin",
+  "seed": 678986,
+  "duration": 61.93,
+  "fps": 60,
+  "finish": 57.93,
+  "palette": "emerald",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "core",
+  "sound": "kalimba / C egyptian + pad",
+  "hook": "ZERO GRAVITY",
+  "question": "Top or bottom: which clears first?",
+  "hint": "Side x2 zones = DOUBLE",
+  "win": "ALL CLEAR!",
+  "remake": "python3 code/satisfy.py --mode twin --seed 678986 --n 1200 --palette emerald --fps 60 --crf 18 --question \"Top or bottom: which clears first?\" --hint \"Side x2 zones = DOUBLE\" --hook \"ZERO GRAVITY\" --brand gravity --out gt11-twin.mp4"
+}

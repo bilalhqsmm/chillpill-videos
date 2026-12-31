@@ -1,0 +1,20 @@
+{
+  "mode": "tstrings",
+  "seed": 487734,
+  "duration": 70.67,
+  "fps": 60,
+  "finish": 66.67,
+  "palette": "ocean",
+  "background": [
+    0,
+    0,
+    0
+  ],
+  "ball_style": "comet",
+  "sound": "glass / D in-sen + pad",
+  "hook": "BET YOU WATCH IT ALL",
+  "question": "1 ball vs 1500 strings",
+  "hint": "x2 zone = DOUBLE",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode tstrings --seed 487734 --n 1500 --palette ocean --fps 60 --crf 18 --question \"1 ball vs 1500 strings\" --hint \"x2 zone = DOUBLE\" --hook \"BET YOU WATCH IT ALL\" --brand gravity --out gt10-tstrings.mp4"
+}
