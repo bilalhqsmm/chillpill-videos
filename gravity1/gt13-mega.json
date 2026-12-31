@@ -1,0 +1,20 @@
+{
+  "mode": "mega",
+  "seed": 964651,
+  "duration": 69.82,
+  "fps": 60,
+  "finish": 65.82,
+  "palette": "royal",
+  "background": [
+    6,
+    3,
+    14
+  ],
+  "ball_style": "solid",
+  "sound": "marimba / C dorian",
+  "hook": "WAIT FOR THE BIG ONE",
+  "question": "1 ball vs 1600 strings",
+  "hint": "A MEGA ball is coming",
+  "win": "CLEAN SWEEP!",
+  "remake": "python3 code/satisfy.py --mode mega --seed 964651 --n 1600 --palette royal --fps 60 --crf 18 --question \"1 ball vs 1600 strings\" --hint \"A MEGA ball is coming\" --hook \"WAIT FOR THE BIG ONE\" --brand gravity --out gt13-mega.mp4"
+}
