@@ -1,0 +1,20 @@
+{
+  "mode": "race",
+  "seed": 158132,
+  "duration": 65.27,
+  "fps": 60,
+  "finish": 61.27,
+  "palette": "ice",
+  "background": [
+    3,
+    9,
+    9
+  ],
+  "ball_style": "solid",
+  "sound": "marimba / Eb minor-penta + pad",
+  "hook": "RED OR BLUE? CHOOSE NOW",
+  "question": "Who snaps more strings?",
+  "hint": "x2 zone = DOUBLE",
+  "win": "BLUE WINS!",
+  "remake": "python3 code/satisfy.py --mode race --seed 158132 --n 760 --palette ice --fps 60 --crf 18 --question \"Who snaps more strings?\" --hint \"x2 zone = DOUBLE\" --hook \"RED OR BLUE? CHOOSE NOW\" --brand gravity --out gt18-race.mp4"
+}
